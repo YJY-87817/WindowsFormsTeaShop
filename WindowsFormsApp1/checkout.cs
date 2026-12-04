@@ -42,6 +42,7 @@ namespace WindowsFormsApp1
         public checkout()
         {
             InitializeComponent();
+            UITheme.Apply(this);
             FormClosed += checkout_FormClosed;
         }
 
