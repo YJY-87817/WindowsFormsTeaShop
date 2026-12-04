@@ -1,7 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Text;
 using System.Windows.Forms;
 using WindowsFormsApp1.Data;
 using WindowsFormsApp1.Models;
@@ -12,11 +10,7 @@ namespace WindowsFormsApp1
     public partial class checkout : Form
     {
         readonly OrderCart 購物車;
-        int Cup = 0;
-        int LC = 0;
-        int SC = 0;
         //以下為結帳時儲存的資料, 輸出訂單時使用
-        int checkprice = 0;
         bool isBag = false;
         int newId = 0;
         DateTime datetimecheck = DateTime.Now;
@@ -66,11 +60,8 @@ namespace WindowsFormsApp1
         void 計算杯數()
         {
             CupCount c = 購物車.杯數;
-            Cup = c.總杯數;
-            LC = c.大杯;
-            SC = c.小杯;
-            txt杯數.Text = Cup.ToString();
-            lbl大小.Text = $"{LC}大{SC}小";
+            txt杯數.Text = c.總杯數.ToString();
+            lbl大小.Text = $"{c.大杯}大{c.小杯}小";
         }
 
         private void btn返回_Click(object sender, EventArgs e)
@@ -104,59 +95,16 @@ namespace WindowsFormsApp1
 
         private void btn輸出_Click(object sender, EventArgs e)
         {
-            if (newId > 0) 
-            {
-                string str預設檔案輸出路徑 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-                string str檔名 = $"{datetimecheck.ToString("yyMMddHHmmss")}_{newId.ToString()}{"訂購單.txt"}";
-                string str完整路徑檔名 = str預設檔案輸出路徑 + @"\" + str檔名;
-                Console.WriteLine(str完整路徑檔名);
-
-                SaveFileDialog sfd = new SaveFileDialog();
-                sfd.InitialDirectory = str預設檔案輸出路徑;
-                sfd.FileName = str檔名;
-                sfd.Filter = "文字檔 Text File|*.txt";
-                DialogResult R = sfd.ShowDialog();
-
-                if (R == DialogResult.OK)
-                { 
-                    str完整路徑檔名 = sfd.FileName;
-                    Console.WriteLine(str完整路徑檔名);
-                }
-                else
-                {
-                    return;
-                }
-                
-                //訂單輸出
-                List<string> list訂單內容 = new List<string>();
-                list訂單內容.Add("------------------------- 飲料店訂單 ------------------------");
-                list訂單內容.Add("--------------------------------------------------------------");
-                list訂單內容.Add($"訂購時間 {datetimecheck}");
-                list訂單內容.Add($"訂單編號 {newId}");
-                list訂單內容.Add($"============= << 訂單品項 >> =============");
-
-                foreach (OrderLine item in 已結帳品項)
-                {
-                    list訂單內容.Add(item.收據文字());
-                }
-                list訂單內容.Add($"共{Cup}杯{LC}大{SC}小");
-                if (isBag == true) //使用結帳時儲存的資料
-                {
-                    list訂單內容.Add($"(塑膠袋 {PricingRules.袋子費用} 元)");
-                }
-                list訂單內容.Add($"======================================");
-                list訂單內容.Add($"總共 {checkprice} 元");
-                list訂單內容.Add($"======================================");
-                list訂單內容.Add($"============= << 謝謝光臨 >> ==============");
-
-
-                File.WriteAllLines(str完整路徑檔名, list訂單內容, Encoding.UTF8);
-                MessageBox.Show("訂單輸出成功");
-            }
-
-            else
+            if (newId <= 0)
             {
                 MessageBox.Show("請先結帳在輸出訂單");
+                return;
+            }
+            //使用結帳時儲存的資料
+            List<string> 內容 = ReceiptFormatter.訂單(newId, datetimecheck, 已結帳品項, isBag);
+            if (FileExport.另存文字檔(ReceiptFormatter.訂單檔名(newId, datetimecheck), 內容) == true)
+            {
+                MessageBox.Show("訂單輸出成功");
             }
         }
 
@@ -172,7 +120,6 @@ namespace WindowsFormsApp1
             {
                 return;
             }
-            計算杯數();
             List<OrderLine> 品項 = 購物車.Snapshot();
             bool 要袋子 = 購物車.要袋子;
             DateTime 時間 = DateTime.Now;
@@ -189,7 +136,6 @@ namespace WindowsFormsApp1
             //全部成功才保存結帳資料
             已結帳品項 = 品項;
             isBag = 要袋子;
-            checkprice = PricingRules.訂單總額(品項, 要袋子);
             datetimecheck = 時間;
             btn返回.Enabled = false;
             btnDelOne.Enabled = false;

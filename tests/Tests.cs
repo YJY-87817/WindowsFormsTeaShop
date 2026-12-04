@@ -65,6 +65,21 @@ static class Tests
         檢查("杯數統計 大杯", 3, 杯數統計.大杯);
         檢查("杯數統計 小杯", 2, 杯數統計.小杯);
 
+        Console.WriteLine("ReceiptFormatter");
+        DateTime 時間 = new DateTime(2026, 1, 2, 13, 4, 5);
+        List<string> 收據 = ReceiptFormatter.訂單(7, 時間, new List<OrderLine> { 品項, 大杯品項 }, true);
+        檢查("訂單檔名", "260102130405_7訂購單.txt", ReceiptFormatter.訂單檔名(7, 時間));
+        檢查("收據含訂單編號", true, 收據.Contains("訂單編號 7"));
+        檢查("收據含品項", true, 收據.Contains(品項.收據文字()));
+        檢查("收據杯數", true, 收據.Contains("共5杯3大2小"));
+        檢查("收據袋子", true, 收據.Contains("(塑膠袋 2 元)"));
+        檢查("收據總額", true, 收據.Contains($"總共 {品項.小計 + 大杯品項.小計 + 2} 元"));
+        檢查("不要袋子時沒有袋子行", false, ReceiptFormatter.訂單(7, 時間, new List<OrderLine> { 品項 }, false).Contains("(塑膠袋 2 元)"));
+        DailySummary 日統計 = new DailySummary { 明細筆數 = 2, 總杯數 = 5, 大杯 = 3, 小杯 = 2, 環保杯 = 1, 總額 = 200 };
+        檢查("營收檔名", "20260102營收.txt", ReceiptFormatter.營收檔名(時間.Date));
+        檢查("營收摘要", "總共販賣5杯(3大2小)-環保杯:1-總額200元", ReceiptFormatter.每日營收摘要(日統計));
+        檢查("營收內容含總額", true, ReceiptFormatter.每日營收(時間.Date, 日統計).Contains("總額 200 元 (不含塑膠袋)"));
+
         Console.WriteLine("MenuCategory");
         檢查("茶 對應資料表", "teaitem", MenuCategory.茶.TableName());
         檢查("奶茶 對應資料表", "milkteaitem", MenuCategory.奶茶.TableName());

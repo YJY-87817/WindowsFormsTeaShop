@@ -78,7 +78,6 @@
             this.btn輸出.TabIndex = 4;
             this.btn輸出.Text = "輸出";
             this.btn輸出.UseVisualStyleBackColor = true;
-            this.btn輸出.Visible = false;
             this.btn輸出.Click += new System.EventHandler(this.btn輸出_Click);
             // 
             // Dailysales

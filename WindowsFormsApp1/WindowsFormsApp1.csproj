@@ -58,11 +58,11 @@
     <Compile Include="itemset.Designer.cs">
       <DependentUpon>itemset.cs</DependentUpon>
     </Compile>
-    <Compile Include="Order Inquiry.cs">
+    <Compile Include="OrderInquiry.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Order Inquiry.Designer.cs">
-      <DependentUpon>Order Inquiry.cs</DependentUpon>
+    <Compile Include="OrderInquiry.Designer.cs">
+      <DependentUpon>OrderInquiry.cs</DependentUpon>
     </Compile>
     <Compile Include="pos.cs">
       <SubType>Form</SubType>
@@ -79,6 +79,7 @@
     <Compile Include="Data\Db.cs" />
     <Compile Include="Data\MenuRepository.cs" />
     <Compile Include="Data\OrderRepository.cs" />
+    <Compile Include="FileExport.cs" />
     <Compile Include="Models\CupCount.cs" />
     <Compile Include="Models\DailySummary.cs" />
     <Compile Include="Models\MenuCategory.cs" />
@@ -88,6 +89,8 @@
     <Compile Include="Services\MenuCatalog.cs" />
     <Compile Include="Services\OrderCart.cs" />
     <Compile Include="Services\PricingRules.cs" />
+    <Compile Include="Services\ReceiptFormatter.cs" />
+    <Compile Include="ProductPicker.cs" />
     <Compile Include="UITheme.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -106,8 +109,8 @@
     <EmbeddedResource Include="itemset.resx">
       <DependentUpon>itemset.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Order Inquiry.resx">
-      <DependentUpon>Order Inquiry.cs</DependentUpon>
+    <EmbeddedResource Include="OrderInquiry.resx">
+      <DependentUpon>OrderInquiry.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="set.resx">
       <DependentUpon>set.cs</DependentUpon>

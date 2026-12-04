@@ -95,10 +95,13 @@ WindowsFormsApp1/
 - [x] 完成後 `GlobalVar` 只剩相容層或直接刪除
 
 ### 階段 5：UI 共用元件與重複程式（2 天）
-- [ ] `MenuPanel` UserControl：品項按鈕動態產生（取代 36 個寫死的 `btn101`～`btn312`），`pos` 與 `Order Inquiry` 共用
-- [ ] `ReceiptFormatter`：`checkout` 與 `Order Inquiry` 的輸出 txt 共用；`Dailysales.btn輸出_Click` 一併實作
-- [ ] `itemset`：5 個頁籤改為同一個 `ItemEditor` UserControl × 5（傳入 `MenuCategory`），1017 行預計降到 ~200 行
-- [ ] 檔名 `Order Inquiry.cs`（含空白）改為 `OrderInquiry.cs`
+- [x] `ProductPicker`：點餐選擇區（品項按鈕、甜度、冰塊、加料、加味、大小杯、環保杯、杯數）的共用邏輯，`pos` 與 `OrderInquiry` 共用
+  - 實作調整：改為綁定既有控制項的類別，而非 `MenuPanel` UserControl，避免大幅修改 Designer 版面；36 個按鈕仍由 Designer 建立
+  - 順帶修正：甜度、冰塊下拉選單的選擇原本不會存入訂單（一律為預設值）；訂單查詢勾選環保杯時單品價格未更新
+- [x] `ReceiptFormatter` + `FileExport`：`checkout` 與 `OrderInquiry` 的輸出 txt 共用；`Dailysales` 的「輸出」按鈕實作並顯示
+  - 順帶修正：訂單查詢輸出原本寫死開發機路徑，改為「文件」資料夾；收據補上杯數
+- [x] `itemset`：已於階段 3 改為以 `MenuCategory` 參數化的共用方法（1017 → 約 270 行）；未另做 `ItemEditor` UserControl，理由同上
+- [x] 檔名 `Order Inquiry.cs`（含空白）改為 `OrderInquiry.cs`
 
 ### 階段 6（選做）：功能擴充鋪路
 重構完成後，以下需求會變得容易：

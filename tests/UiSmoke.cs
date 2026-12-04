@@ -49,9 +49,17 @@ static class Smoke
         Check("product button filled", true, b101.Text.Contains("元"));
         b101.PerformClick(); Pump();
         Check("single price computed", true, F<TextBox>(p, "txt單品總價").Text != "0");
+        F<ComboBox>(p, "combo甜度").SelectedIndex = 1; //半糖
+        F<ComboBox>(p, "combo冰塊").SelectedIndex = 3; //去冰
+        F<CheckBox>(p, "chk環保杯").Checked = true; Pump();
+        string 環保價 = F<TextBox>(p, "txt單品總價").Text;
+        F<CheckBox>(p, "chk環保杯").Checked = false; Pump();
+        Check("eco cup changes price", true, 環保價 != F<TextBox>(p, "txt單品總價").Text);
         Call(p, "bt加入訂單_Click");
         OrderCart cart = F<OrderCart>(p, "購物車");
         Check("cart has 1 line", 1, cart.Count);
+        Check("selected sugar/ice saved", "半糖/去冰", cart.Items[0].甜度 + "/" + cart.Items[0].冰塊);
+        Check("selection cleared after add", "0", F<TextBox>(p, "txt單品總價").Text);
         Check("pos listbox shows line", 1, F<ListBox>(p, "listBox訂單").Items.Count);
         int total = cart.總額;
         Check("checkout button shows total", $"結帳(共{total}元)", F<Button>(p, "btn結帳").Text);

@@ -178,7 +178,6 @@
             this.btn減杯.TabIndex = 58;
             this.btn減杯.Text = "➖";
             this.btn減杯.UseVisualStyleBackColor = true;
-            this.btn減杯.Click += new System.EventHandler(this.btn減杯_Click);
             // 
             // btn加杯
             // 
@@ -189,7 +188,6 @@
             this.btn加杯.TabIndex = 57;
             this.btn加杯.Text = "➕";
             this.btn加杯.UseVisualStyleBackColor = true;
-            this.btn加杯.Click += new System.EventHandler(this.btn加杯_Click);
             // 
             // label12
             // 
@@ -208,7 +206,6 @@
             this.txt杯數.Name = "txt杯數";
             this.txt杯數.Size = new System.Drawing.Size(78, 35);
             this.txt杯數.TabIndex = 55;
-            this.txt杯數.TextChanged += new System.EventHandler(this.txt杯數_TextChanged_1);
             // 
             // label13
             // 
@@ -238,7 +235,6 @@
             this.combo加味.Name = "combo加味";
             this.combo加味.Size = new System.Drawing.Size(249, 34);
             this.combo加味.TabIndex = 52;
-            this.combo加味.SelectedIndexChanged += new System.EventHandler(this.combo加味_SelectedIndexChanged);
             // 
             // combo加料
             // 
@@ -248,7 +244,6 @@
             this.combo加料.Name = "combo加料";
             this.combo加料.Size = new System.Drawing.Size(249, 34);
             this.combo加料.TabIndex = 51;
-            this.combo加料.SelectedIndexChanged += new System.EventHandler(this.combo加料_SelectedIndexChanged);
             // 
             // groupBox3
             // 
@@ -272,7 +267,6 @@
             this.radio小杯.TabStop = true;
             this.radio小杯.Text = "小杯";
             this.radio小杯.UseVisualStyleBackColor = true;
-            this.radio小杯.CheckedChanged += new System.EventHandler(this.radio小杯_CheckedChanged);
             // 
             // radio大杯
             // 
@@ -284,7 +278,6 @@
             this.radio大杯.TabStop = true;
             this.radio大杯.Text = "大杯";
             this.radio大杯.UseVisualStyleBackColor = true;
-            this.radio大杯.CheckedChanged += new System.EventHandler(this.radio大杯_CheckedChanged);
             // 
             // chk環保杯
             // 
@@ -296,7 +289,6 @@
             this.chk環保杯.TabIndex = 20;
             this.chk環保杯.Text = "環保杯";
             this.chk環保杯.UseVisualStyleBackColor = true;
-            this.chk環保杯.CheckedChanged += new System.EventHandler(this.chk環保杯_CheckedChanged);
             // 
             // chk手提袋
             // 
@@ -1282,7 +1274,6 @@
             this.tabControl1.Size = new System.Drawing.Size(569, 294);
             this.tabControl1.TabIndex = 0;
             this.tabControl1.Tag = "";
-            this.tabControl1.SelectedIndexChanged += new System.EventHandler(this.tabControl1_SelectedIndexChanged);
             // 
             // btn刪除全部
             // 
