@@ -11,6 +11,7 @@ jobs:
   build-windows:
     name: 編譯 (Windows / MSBuild)
     runs-on: windows-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: microsoft/setup-msbuild@v2
@@ -25,13 +26,12 @@ jobs:
   test:
     name: 測試 (Linux / Mono + Docker)
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: 安裝 Mono
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends mono-devel mono-xbuild \
-            libmono-system-windows-forms4.0-cil libmono-system-data-linq4.0-cil
+      # 用官方 Mono 映像檔, 不用 apt 安裝 (apt 下載 Mono 太慢)
+      - name: 下載 Mono 映像檔
+        run: docker pull mono:6.12
       - name: 啟動資料庫
         run: docker compose up -d --wait db
       - name: 建立資料表及預設資料

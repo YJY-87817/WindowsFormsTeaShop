@@ -67,7 +67,7 @@ docker compose up -d
   - `tests/Tests.cs`：單品價格計算、結帳金額 (含袋子)、從資料庫讀取品項
   - `db/test.sql`：用程式中實際的 SQL 測試結帳、每日營收、品項管理、刪除訂單 (在交易中執行，不會留下資料)
 
-在 Linux 或 WSL 上也可以自己執行 (需要 Mono 和 Docker)：
+在 Linux 或 WSL 上也可以自己執行，只需要 Docker (有安裝 Mono 會直接使用，沒有的話自動改用 `mono:6.12` 容器)：
 
 ```bash
 docker compose up -d --wait db
