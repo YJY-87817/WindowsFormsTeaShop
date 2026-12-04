@@ -77,6 +77,21 @@ namespace WindowsFormsApp1.Data
         }
 
         /// <summary>
+        /// 修改價格, 找不到品項時回傳 false
+        /// </summary>
+        public static bool UpdatePrice(MenuCategory category, int id, int 價格)
+        {
+            string strSQL = $"UPDATE {category.TableName()} SET price = @price WHERE id = @id;";
+            using (SqlConnection con = Db.Open())
+            using (SqlCommand cmd = new SqlCommand(strSQL, con))
+            {
+                cmd.Parameters.AddWithValue("@price", 價格);
+                cmd.Parameters.AddWithValue("@id", id);
+                return cmd.ExecuteNonQuery() > 0;
+            }
+        }
+
+        /// <summary>
         /// 刪除 (下架) 品項, 找不到品項時回傳 false
         /// </summary>
         public static bool Delete(MenuCategory category, int id)

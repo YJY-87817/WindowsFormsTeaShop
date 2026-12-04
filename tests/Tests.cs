@@ -1,4 +1,4 @@
-// 自動測試: 以 WindowsFormsApp1.exe 為參考組件, 測試計價、購物車、品項及訂單的資料庫存取
+﻿// 自動測試: 以 WindowsFormsApp1.exe 為參考組件, 測試計價、購物車、品項及訂單的資料庫存取
 // 執行方式見 tests/run-tests.sh
 using System;
 using System.Collections.Generic;
@@ -173,6 +173,8 @@ static class Tests
             檢查("暫停後不在販售清單", false, MenuRepository.GetAll(MenuCategory.茶, true).Exists(x => x.Id == id));
             檢查("恢復販售", true, MenuRepository.SetForSale(MenuCategory.茶, id, true));
             檢查("恢復後在販售清單", true, MenuRepository.GetAll(MenuCategory.茶, true).Exists(x => x.Id == id));
+            檢查("修改價格", true, MenuRepository.UpdatePrice(MenuCategory.茶, id, 35));
+            檢查("修改後的價格", 35, MenuRepository.GetAll(MenuCategory.茶).Find(x => x.Id == id).價格);
         }
         finally
         {
@@ -180,6 +182,7 @@ static class Tests
         }
         檢查("刪除不存在的品項回傳 false", false, MenuRepository.Delete(MenuCategory.茶, id));
         檢查("修改不存在的品項回傳 false", false, MenuRepository.SetForSale(MenuCategory.茶, id, true));
+        檢查("修改不存在品項的價格回傳 false", false, MenuRepository.UpdatePrice(MenuCategory.茶, id, 30));
     }
 
     static void 測試OrderRepository()
@@ -216,6 +219,10 @@ static class Tests
             int 隔天訂單 = OrderRepository.Save(new List<OrderLine> { 奶茶, 奶茶 }, false, 日期.AddDays(1));
             try
             {
+                List<Order> 當天 = OrderRepository.ListByDate(日期.Date);
+                檢查("當日訂單清單 筆數", 1, 當天.Count);
+                檢查("當日訂單清單 內容", $"{orderId} 3杯 132元", 當天.Count == 0 ? "" : $"{當天[0].OrderId} {當天[0].總杯數}杯 {當天[0].總額}元");
+                檢查("隔天訂單清單 筆數", 1, OrderRepository.ListByDate(日期.Date.AddDays(1)).Count);
                 SalesSummary 區間 = OrderRepository.GetSalesSummary(日期.Date, 日期.Date.AddDays(1));
                 檢查("區間 訂單數", 2, 區間.訂單數);
                 檢查("區間 杯數", 5, 區間.總杯數);

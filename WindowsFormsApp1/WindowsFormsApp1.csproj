@@ -46,35 +46,27 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Dailysales.cs">
+    <Compile Include="Controls\SegmentedButtons.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="MainForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Dailysales.Designer.cs">
-      <DependentUpon>Dailysales.cs</DependentUpon>
-    </Compile>
-    <Compile Include="itemset.cs">
+    <Compile Include="PasswordDialog.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="itemset.Designer.cs">
-      <DependentUpon>itemset.cs</DependentUpon>
+    <Compile Include="Pages\IPage.cs" />
+    <Compile Include="Pages\OrderPage.cs">
+      <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="OrderInquiry.cs">
-      <SubType>Form</SubType>
+    <Compile Include="Pages\OrderManagePage.cs">
+      <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="OrderInquiry.Designer.cs">
-      <DependentUpon>OrderInquiry.cs</DependentUpon>
+    <Compile Include="Pages\MenuManagePage.cs">
+      <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="pos.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="pos.Designer.cs">
-      <DependentUpon>pos.cs</DependentUpon>
-    </Compile>
-    <Compile Include="checkout.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="checkout.Designer.cs">
-      <DependentUpon>checkout.cs</DependentUpon>
+    <Compile Include="Pages\SalesPage.cs">
+      <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="Data\Db.cs" />
     <Compile Include="Data\MenuRepository.cs" />
@@ -94,30 +86,6 @@
     <Compile Include="UITheme.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="set.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="set.Designer.cs">
-      <DependentUpon>set.cs</DependentUpon>
-    </Compile>
-    <EmbeddedResource Include="checkout.resx">
-      <DependentUpon>checkout.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Dailysales.resx">
-      <DependentUpon>Dailysales.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="itemset.resx">
-      <DependentUpon>itemset.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="OrderInquiry.resx">
-      <DependentUpon>OrderInquiry.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="set.resx">
-      <DependentUpon>set.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="pos.resx">
-      <DependentUpon>pos.cs</DependentUpon>
-    </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
