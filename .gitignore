@@ -361,3 +361,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Docker: 本機密碼設定 (docker-compose.yml 會讀取 MSSQL_SA_PASSWORD), 不要提交
+.env
