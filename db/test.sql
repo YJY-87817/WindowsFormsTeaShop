@@ -36,6 +36,16 @@ IF NOT EXISTS (SELECT 1 FROM teaitem where for_sale = 1 AND pname = N'測試茶'
 UPDATE teaitem SET for_sale = 0 WHERE pname = N'測試茶';
 IF EXISTS (SELECT 1 FROM teaitem where for_sale = 1 AND pname = N'測試茶')
     THROW 50006, N'暫停販售後仍出現在販售清單', 1;
+-- 品項管理 (MenuRepository.UpdatePrice): 修改價格
+UPDATE teaitem SET price = 32 WHERE pname = N'測試茶';
+IF NOT EXISTS (SELECT 1 FROM teaitem WHERE pname = N'測試茶' AND price = 32)
+    THROW 50010, N'修改價格失敗', 1;
+
+-- 訂單管理 (OrderRepository.ListByDate): 列出當日訂單
+IF NOT EXISTS (SELECT OrderID FROM Orders
+               WHERE DayTime >= CAST(GETDATE() AS DATE) AND DayTime < DATEADD(DAY, 1, CAST(GETDATE() AS DATE))
+                 AND OrderID = @newid)
+    THROW 50011, N'當日訂單清單查無剛結帳的訂單', 1;
 
 -- 訂單查詢 (OrderRepository.Delete): 刪除訂單及明細
 DELETE FROM Orders WHERE OrderID = @newid;

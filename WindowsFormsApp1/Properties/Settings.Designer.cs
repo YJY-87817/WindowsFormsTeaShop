@@ -32,5 +32,14 @@ namespace WindowsFormsApp1.Properties {
                 return ((string)(this["myteashopConnectionString"]));
             }
         }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("1234")]
+        public string ManagerPassword {
+            get {
+                return ((string)(this["ManagerPassword"]));
+            }
+        }
     }
 }

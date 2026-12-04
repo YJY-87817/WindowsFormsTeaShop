@@ -129,6 +129,26 @@ namespace WindowsFormsApp1.Data
         }
 
         /// <summary>
+        /// 某一天的所有訂單 (不含明細), 依時間由新到舊排序
+        /// </summary>
+        public static List<Order> ListByDate(DateTime 日期)
+        {
+            List<Order> list = new List<Order>();
+            string strSQL = "SELECT OrderID, DayTime, Pbag, NumCup, LargeC, SmallC, Price FROM Orders"
+                            + " WHERE DayTime >= @start AND DayTime < @end ORDER BY DayTime DESC, OrderID DESC;";
+            using (SqlConnection con = Db.Open())
+            using (SqlCommand cmd = 期間查詢(strSQL, con, 日期, 日期))
+            using (SqlDataReader reader = cmd.ExecuteReader())
+            {
+                while (reader.Read() == true)
+                {
+                    list.Add(讀取訂單(reader));
+                }
+            }
+            return list;
+        }
+
+        /// <summary>
         /// 一天的販售統計
         /// </summary>
         public static SalesSummary GetDailySummary(DateTime 日期)
@@ -215,16 +235,7 @@ namespace WindowsFormsApp1.Data
                 {
                     if (reader.Read() == true)
                     {
-                        order = new Order
-                        {
-                            OrderId = (int)reader["OrderID"],
-                            時間 = (DateTime)reader["DayTime"],
-                            is袋子 = (bool)reader["Pbag"],
-                            總杯數 = (int)reader["NumCup"],
-                            大杯 = (int)reader["LargeC"],
-                            小杯 = (int)reader["SmallC"],
-                            總額 = (int)reader["Price"],
-                        };
+                        order = 讀取訂單(reader);
                     }
                 }
             }
@@ -258,6 +269,20 @@ namespace WindowsFormsApp1.Data
                 }
             }
             return order;
+        }
+
+        static Order 讀取訂單(SqlDataReader reader)
+        {
+            return new Order
+            {
+                OrderId = (int)reader["OrderID"],
+                時間 = (DateTime)reader["DayTime"],
+                is袋子 = (bool)reader["Pbag"],
+                總杯數 = (int)reader["NumCup"],
+                大杯 = (int)reader["LargeC"],
+                小杯 = (int)reader["SmallC"],
+                總額 = (int)reader["Price"],
+            };
         }
 
         static void 新增明細(SqlConnection con, SqlTransaction tran, int orderId, OrderLine line)
