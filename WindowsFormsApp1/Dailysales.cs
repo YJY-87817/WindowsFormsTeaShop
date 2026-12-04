@@ -20,6 +20,7 @@ namespace WindowsFormsApp1
         public Dailysales()
         {
             InitializeComponent();
+            UITheme.Apply(this);
         }
 
         private void Dailysales_Load(object sender, EventArgs e)

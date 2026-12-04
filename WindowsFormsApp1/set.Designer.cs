@@ -115,7 +115,7 @@
             this.Font = new System.Drawing.Font("微軟正黑體", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
             this.Margin = new System.Windows.Forms.Padding(5);
             this.Name = "set";
-            this.Text = "set";
+            this.Text = "其他功能";
             this.Load += new System.EventHandler(this.set_Load);
             this.ResumeLayout(false);
             this.PerformLayout();

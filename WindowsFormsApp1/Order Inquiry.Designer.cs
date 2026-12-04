@@ -161,7 +161,7 @@
             this.btn刪除全部.Name = "btn刪除全部";
             this.btn刪除全部.Size = new System.Drawing.Size(132, 78);
             this.btn刪除全部.TabIndex = 71;
-            this.btn刪除全部.Text = "刪除整筆  訂單";
+            this.btn刪除全部.Text = "整筆刪除";
             this.btn刪除全部.UseVisualStyleBackColor = true;
             this.btn刪除全部.Click += new System.EventHandler(this.btn刪除全部_Click);
             // 

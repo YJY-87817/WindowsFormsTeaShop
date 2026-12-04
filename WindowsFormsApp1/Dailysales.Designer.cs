@@ -102,7 +102,7 @@
             this.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
             this.Margin = new System.Windows.Forms.Padding(6);
             this.Name = "Dailysales";
-            this.Text = "Dailysales";
+            this.Text = "當日販售查詢";
             this.Load += new System.EventHandler(this.Dailysales_Load);
             ((System.ComponentModel.ISupportInitialize)(this.myteashopDataSet)).EndInit();
             this.ResumeLayout(false);

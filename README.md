@@ -90,3 +90,18 @@ Data Source=.;Initial Catalog=myteashop;Integrated Security=True;Encrypt=False
 ```
 
 並在本機 SQL Server 執行 `db/init.sql` 建立資料表。
+
+## 介面設計 (UI 主題)
+
+所有畫面的配色與按鈕樣式統一由 `WindowsFormsApp1/UITheme.cs` 管理，各表單在建構式 `InitializeComponent()` 之後呼叫 `UITheme.Apply(this)`。版面位置、大小及字型仍在 Visual Studio 設計工具中調整。
+
+| 用途 | 樣式 | 判斷方式 (按鈕文字) |
+| --- | --- | --- |
+| 主要動作 | 茶綠底白字 | 含「結帳」「加入」「新增」，或文字為「查詢」 |
+| 危險動作 | 白底紅字紅框 | 含「刪除」「下架」 |
+| 一般動作 | 白底深咖啡字 | 其他 (返回、輸出、更新…) |
+| 品項按鈕 | 白色卡片；選取時琥珀色粗框；沒有品項的空位為淺灰並停用 | 名稱為 `btn101`~`btn312` |
+
+- 背景為米白色，選項區、清單、頁籤為白色區塊，金額及杯數以茶綠色顯示。
+- 視窗固定大小並置中開啟，避免固定座標的版面在縮放時錯位。
+- 要改配色只需修改 `UITheme.cs` 上方的色彩常數。

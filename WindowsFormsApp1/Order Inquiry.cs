@@ -40,6 +40,7 @@ namespace WindowsFormsApp1
         public Order_Inquiry()
         {
             InitializeComponent();
+            UITheme.Apply(this);
         }
 
         private void Order_Inquiry_Load(object sender, EventArgs e)
@@ -107,6 +108,11 @@ namespace WindowsFormsApp1
                     t += 1;
                 }
             }
+
+            //依有無品項更新按鈕外觀 (空位按鈕停用)
+            list品項按鈕集合1.ForEach(b => UITheme.SetProductSelected(b, false));
+            list品項按鈕集合2.ForEach(b => UITheme.SetProductSelected(b, false));
+            list品項按鈕集合3.ForEach(b => UITheme.SetProductSelected(b, false));
 
             list甜度.Clear();
             list甜度.Add("正常糖");
@@ -405,10 +411,10 @@ namespace WindowsFormsApp1
         private void dButton_Click(object sender, EventArgs e)
         { //共用事件
             Button btn = (Button)sender;
-            list品項按鈕集合1.ForEach(b => b.UseVisualStyleBackColor = true);
-            list品項按鈕集合2.ForEach(b => b.UseVisualStyleBackColor = true);
-            list品項按鈕集合3.ForEach(b => b.UseVisualStyleBackColor = true);
-            btn.BackColor = Color.Yellow;
+            list品項按鈕集合1.ForEach(b => UITheme.SetProductSelected(b, false));
+            list品項按鈕集合2.ForEach(b => UITheme.SetProductSelected(b, false));
+            list品項按鈕集合3.ForEach(b => UITheme.SetProductSelected(b, false));
+            UITheme.SetProductSelected(btn, true);
             單品品項 = GlobalVar.list商品名稱[(int)btn.Tag];
             單價 = GlobalVar.list商品價格[(int)btn.Tag];
             計算單品總價();
@@ -533,9 +539,9 @@ namespace WindowsFormsApp1
         }
         void 清除選擇內容()
         {
-            list品項按鈕集合1.ForEach(b => b.UseVisualStyleBackColor = true);
-            list品項按鈕集合2.ForEach(b => b.UseVisualStyleBackColor = true);
-            list品項按鈕集合3.ForEach(b => b.UseVisualStyleBackColor = true);
+            list品項按鈕集合1.ForEach(b => UITheme.SetProductSelected(b, false));
+            list品項按鈕集合2.ForEach(b => UITheme.SetProductSelected(b, false));
+            list品項按鈕集合3.ForEach(b => UITheme.SetProductSelected(b, false));
             單品品項 = "";
             單價 = 0;
             combo冰塊.SelectedIndex = 1;

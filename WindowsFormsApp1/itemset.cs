@@ -41,6 +41,7 @@ namespace WindowsFormsApp1
         public itemset()
         {
             InitializeComponent();
+            UITheme.Apply(this);
         }
 
         private void itemset_Load(object sender, EventArgs e)

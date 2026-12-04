@@ -15,6 +15,7 @@ namespace WindowsFormsApp1
         public set()
         {
             InitializeComponent();
+            UITheme.Apply(this);
         }
 
         private void set_Load(object sender, EventArgs e)
