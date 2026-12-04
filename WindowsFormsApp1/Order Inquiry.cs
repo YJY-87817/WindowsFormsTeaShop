@@ -9,6 +9,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using WindowsFormsApp1.Models;
 using WindowsFormsApp1.Services;
 using System.IO;
 using static System.Net.Mime.MediaTypeNames;
@@ -71,10 +72,6 @@ namespace WindowsFormsApp1
             txt杯數.Text = $"{杯數}";
             chk環保杯.Checked = false;
             radio大杯.Checked = true;
-            foreach (ArrayList item in GlobalVar.list查詢訂單集合)
-            {
-                item.Clear();
-            }
             GlobalVar.list查詢訂單集合.Clear();
         }
 
@@ -167,15 +164,10 @@ namespace WindowsFormsApp1
 
         void 計算杯數()
         {
-            Cup = 0;
-            LC = 0;
-            SC = 0;
-            foreach (ArrayList item in GlobalVar.list查詢訂單集合)
-            {
-                Cup += (int)item[5];
-                if ((bool)item[3] == false) { SC += (int)item[5]; }
-                else if ((bool)item[3] == true) { LC += (int)item[5]; }
-            }
+            CupCount c = CupCount.From(GlobalVar.list查詢訂單集合);
+            Cup = c.總杯數;
+            LC = c.大杯;
+            SC = c.小杯;
             lbl杯子.Text = $"共{Cup}杯({LC}大{SC}小)";
         }
 
@@ -183,10 +175,6 @@ namespace WindowsFormsApp1
         {
             if (txt訂單編號.Text != "")
             {
-                foreach (ArrayList item in GlobalVar.list查詢訂單集合)
-                {
-                    item.Clear();
-                }
                 GlobalVar.list查詢訂單集合.Clear();
                 if (Int32.TryParse(txt訂單編號.Text, out 查詢id))
                 {
@@ -196,21 +184,21 @@ namespace WindowsFormsApp1
                     {
                         foreach (var item in result)
                         {
-                            ArrayList 訂購單品資料 = new ArrayList();
-                            訂購單品資料.Add(item.id);
-                            訂購單品資料.Add(item.teaname);
-                            訂購單品資料.Add(item.ecocup);
-                            訂購單品資料.Add(item.cupsize);
-                            訂購單品資料.Add(item.price);
-                            訂購單品資料.Add(item.cup);
-                            訂購單品資料.Add(item.pricefull);
-                            訂購單品資料.Add(item.sugar);
-                            訂購單品資料.Add(item.ice);
-                            訂購單品資料.Add(item.add_1);
-                            訂購單品資料.Add(item.add_2);
-                            訂購單品資料.Add(item.OrderID);
-
-                            GlobalVar.list查詢訂單集合.Add(訂購單品資料);
+                            GlobalVar.list查詢訂單集合.Add(new OrderLine
+                            {
+                                DetailId = item.id,
+                                品名 = item.teaname,
+                                is環保杯 = item.ecocup,
+                                is大杯 = item.cupsize,
+                                單價 = item.price,
+                                杯數 = item.cup,
+                                小計 = item.pricefull,
+                                甜度 = item.sugar,
+                                冰塊 = item.ice,
+                                加料 = item.add_1 ?? "",
+                                加味 = item.add_2 ?? "",
+                                OrderId = item.OrderID,
+                            });
                         }
 
                         var result2 = myteashop.Orders.Where(s => s.OrderID == 查詢id);
@@ -239,37 +227,15 @@ namespace WindowsFormsApp1
 
         int 計算總額()
         {
-            return PricingRules.訂單總額(GlobalVar.list查詢訂單集合.Select(item => (int)item[6]), GlobalVar.is查詢袋子);
+            return PricingRules.訂單總額(GlobalVar.list查詢訂單集合, GlobalVar.is查詢袋子);
         }
 
         void listbox重整()
         {
             listBox訂單.Items.Clear();
-            foreach (ArrayList item in GlobalVar.list查詢訂單集合)
+            foreach (OrderLine item in GlobalVar.list查詢訂單集合)
             {
-                string 品項名稱 = (string)item[1];
-                string 環保杯 = "";
-                if ((bool)item[2] == true) 
-                {
-                    環保杯 = "(環)";
-                }
-                string 大小杯 = "";
-                if ((bool)item[3] == false)
-                {
-                    大小杯 = "小";
-                }
-                else if ((bool)item[3] == true) 
-                {
-                    大小杯 = "大"; 
-                }
-                int 杯數 = (int)item[5];
-                int 單品總價 = (int)item[6];
-                string 甜度 = (string)item[7];
-                string 冰塊 = (string)item[8];
-                string 加料 = (string)item[9];
-                string 加味 = (string)item[10];
-                string strItem = $"{品項名稱}({大小杯})×{杯數}{環保杯} {甜度} {冰塊} {加料} {加味}{單品總價}元";
-                listBox訂單.Items.Add(strItem);
+                listBox訂單.Items.Add(item.顯示文字());
             }
             if (GlobalVar.is查詢袋子 == true)
             {
@@ -296,7 +262,7 @@ namespace WindowsFormsApp1
                     try
                     { 
                         int idx = listBox訂單.SelectedIndex;
-                        int id = (int)GlobalVar.list查詢訂單集合[idx][0];
+                        int id = GlobalVar.list查詢訂單集合[idx].DetailId;
                         int OrsderID = 查詢id;
 
                         myteashopDataContext myteashop = new myteashopDataContext(GlobalVar.strDBConnectionString);
@@ -359,10 +325,6 @@ namespace WindowsFormsApp1
                         myteashop.OrderDetail.DeleteAllOnSubmit(deleteOD);
                         myteashop.SubmitChanges();
                         MessageBox.Show("訂單刪除成功");
-                        foreach (ArrayList item in GlobalVar.list查詢訂單集合)
-                        {
-                            item.Clear();
-                        }
                         GlobalVar.list查詢訂單集合.Clear();
                         listbox重整();
                         計算杯數();
@@ -544,10 +506,6 @@ namespace WindowsFormsApp1
         }
         private void btn返回選單_Click(object sender, EventArgs e)
         {
-            foreach (ArrayList item in GlobalVar.list查詢訂單集合)
-            {
-                item.Clear();
-            }
             GlobalVar.list查詢訂單集合.Clear();
             Close();
         }
@@ -592,24 +550,9 @@ namespace WindowsFormsApp1
                 list訂單內容.Add($"訂購時間 {GlobalVar.查詢訂單日期}");
                 list訂單內容.Add($"訂單編號 {查詢id}");
                 list訂單內容.Add($"============= << 訂單品項 >> =============");
-                foreach (ArrayList item in GlobalVar.list查詢訂單集合)
+                foreach (OrderLine item in GlobalVar.list查詢訂單集合)
                 {
-                    string 品項名稱 = (string)item[1];
-                    string 環保杯 = "";
-                    if ((bool)item[2] == true) { 環保杯 = "(環)"; }
-                    ;
-                    string 大小杯 = "";
-                    if ((bool)item[3] == false) { 大小杯 = "小"; }
-                    else if ((bool)item[3] == true) { 大小杯 = "大"; }
-                    int 杯數 = (int)item[5];
-                    int 單品總價 = (int)item[6];
-                    string 甜度 = (string)item[7];
-                    string 冰塊 = (string)item[8];
-                    string 加料 = (string)item[9];
-                    string 加味 = (string)item[10];
-
-                    string strItem = $"{品項名稱}({大小杯})×{杯數}杯{環保杯} {甜度} {冰塊} {加料} {加味}{單品總價}元";
-                    list訂單內容.Add(strItem);
+                    list訂單內容.Add(item.收據文字());
                 }
                 Console.WriteLine($"共{Cup}杯{LC}大{SC}小");
                 if (GlobalVar.is查詢袋子 == true)

@@ -1,11 +1,11 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using WindowsFormsApp1.Models;
 using WindowsFormsApp1.Services;
 
 namespace WindowsFormsApp1
@@ -13,8 +13,8 @@ namespace WindowsFormsApp1
     public class GlobalVar
     {
         public static string strDBConnectionString = "";
-        public static List<ArrayList> list訂單集合 = new List<ArrayList>();
-        public static List<ArrayList> list查詢訂單集合 = new List<ArrayList>();
+        public static List<OrderLine> list訂單集合 = new List<OrderLine>();
+        public static List<OrderLine> list查詢訂單集合 = new List<OrderLine>();
         public static bool is查詢袋子 = false;
         public static DateTime 查詢訂單日期 = DateTime.Now;
         public static bool is袋子 = false; //true:要袋子
@@ -27,7 +27,7 @@ namespace WindowsFormsApp1
         public static List<int> list加味價格 = new List<int>();
         public static int 結帳金額()
         {
-            return PricingRules.訂單總額(list訂單集合.Select(item => (int)item[5]), is袋子);
+            return PricingRules.訂單總額(list訂單集合, is袋子);
         }
 
         /// <summary>

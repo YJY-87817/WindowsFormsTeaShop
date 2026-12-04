@@ -9,6 +9,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using WindowsFormsApp1.Models;
 using System.IO;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.ProgressBar;
 
@@ -22,21 +23,9 @@ namespace WindowsFormsApp1
         int LC = 0;
         int SC = 0;
         int checkprice = 0;
-        int count品項 = 0;
         bool isBag = false;
         int newId = 0;
         DateTime datetimecheck = DateTime.Now;
-
-        List<string> str品項 = new List<string>();
-        List<bool> is環保杯 = new List<bool>();
-        List<bool> is大小杯 = new List<bool>();
-        List<int> int價格 = new List<int>();
-        List<int> int杯數 = new List<int>();
-        List<int> int總價 = new List<int>();
-        List<string> str甜度 = new List<string>();
-        List<string> str冰塊 = new List<string>();
-        List<string> strAdd_1 = new List<string>();
-        List<string> strAdd_2 = new List<string>();
 
 
         public checkout()
@@ -58,23 +47,9 @@ namespace WindowsFormsApp1
 
         private void checkout_Load(object sender, EventArgs e)
         {
-            foreach (ArrayList item in GlobalVar.list訂單集合)
+            foreach (OrderLine item in GlobalVar.list訂單集合)
             {
-                string 品項名稱 = (string)item[0];
-                string 環保杯 = "";
-                if ((bool)item[1] == true) { 環保杯 = "(環)"; };
-                string 大小杯 = ""; 
-                if ((bool)item[2] == false) { 大小杯 = "小";}
-                else if ((bool)item[2] == true) { 大小杯 = "大";}
-                int 杯數 = (int)item[4];
-                int 單品總價 = (int)item[5];
-                string 甜度 = (string)item[6];
-                string 冰塊 = (string)item[7];
-                string 加料 = (string)item[8];
-                string 加味 = (string)item[9];
-                
-                string strItem = $"{品項名稱}({大小杯})×{杯數}{環保杯} {甜度} {冰塊} {加料} {加味}{單品總價}元";
-                listBox訂單.Items.Add(strItem);
+                listBox訂單.Items.Add(item.顯示文字());
             }
             txt總額.Text = GlobalVar.結帳金額().ToString();
             計算杯數();
@@ -83,15 +58,10 @@ namespace WindowsFormsApp1
 
         void 計算杯數() 
         {
-            Cup = 0;
-            LC = 0;
-            SC = 0;
-            foreach (ArrayList item in GlobalVar.list訂單集合)
-            {
-                Cup += (int)item[4];
-                if ((bool)item[2] == false) { SC += (int)item[4]; }
-                else if ((bool)item[2] == true) {LC += (int)item[4]; }
-            }
+            CupCount c = CupCount.From(GlobalVar.list訂單集合);
+            Cup = c.總杯數;
+            LC = c.大杯;
+            SC = c.小杯;
             txt杯數.Text = Cup.ToString();
             lbl大小.Text = $"{LC}大{SC}小";
         }
@@ -122,10 +92,6 @@ namespace WindowsFormsApp1
         {
             if (listBox訂單.Items.Count > 0)
             {
-                foreach (ArrayList item in GlobalVar.list訂單集合)
-                {
-                    item.Clear();
-                }
                 GlobalVar.list訂單集合.Clear();
                 listBox訂單.Items.Clear();
                 txt總額.Text = GlobalVar.結帳金額().ToString();
@@ -170,25 +136,9 @@ namespace WindowsFormsApp1
                 list訂單內容.Add($"訂單編號 {newId}");
                 list訂單內容.Add($"============= << 訂單品項 >> =============");
 
-                foreach (ArrayList item in GlobalVar.list訂單集合)
+                foreach (OrderLine item in GlobalVar.list訂單集合)
                 {
-                    string 品項名稱 = (string)item[0];
-                    string 環保杯 = "";
-                    if ((bool)item[1] == true) { 環保杯 = "(環)"; }
-                    ;
-                    string 大小杯 = "";
-                    if ((bool)item[2] == false) { 大小杯 = "小"; }
-                    else if ((bool)item[2] == true) { 大小杯 = "大"; }
-                    int 杯數 = (int)item[4];
-                    int 單品總價 = (int)item[5];
-                    string 甜度 = (string)item[6];
-                    string 冰塊 = (string)item[7];
-                    string 加料 = (string)item[8];
-                    string 加味 = (string)item[9];
-
-                    string strItem = $"{品項名稱}({大小杯})×{杯數}杯{環保杯} {甜度} {冰塊} {加料} {加味}{單品總價}元";
-                    list訂單內容.Add(strItem);
-
+                    list訂單內容.Add(item.收據文字());
                 }
                 list訂單內容.Add($"共{Cup}杯{LC}大{SC}小");
                 if (isBag == true) //使用結帳時儲存的資料
@@ -222,26 +172,8 @@ namespace WindowsFormsApp1
                     checkprice = GlobalVar.結帳金額();
                     datetimecheck = DateTime.Now;
                     isBag = GlobalVar.is袋子;
-
-                    //每次結帳前清空, 避免失敗重試時重複加入
-                    str品項.Clear(); is環保杯.Clear(); is大小杯.Clear(); int價格.Clear(); int杯數.Clear();
-                    int總價.Clear(); str甜度.Clear(); str冰塊.Clear(); strAdd_1.Clear(); strAdd_2.Clear();
-                    count品項 = 0;
-
-                    foreach (ArrayList item in GlobalVar.list訂單集合)
-                    {
-                        str品項.Add((string)item[0]);
-                        is環保杯.Add((bool)item[1]);
-                        is大小杯.Add((bool)item[2]);
-                        int價格.Add((int)item[3]);
-                        int杯數.Add((int)item[4]);
-                        int總價.Add((int)item[5]);
-                        str甜度.Add((string)item[6]);
-                        str冰塊.Add((string)item[7]);
-                        strAdd_1.Add((string)item[8]);
-                        strAdd_2.Add((string)item[9]);
-                        count品項 += 1;
-                    }
+                    //複製一份, 避免寫入時清單被修改
+                    List<OrderLine> 結帳品項 = new List<OrderLine>(GlobalVar.list訂單集合);
 
                     try
                     {
@@ -268,20 +200,20 @@ namespace WindowsFormsApp1
                                     }
 
                                     string strSQLInsert2 = "insert into OrderDetail values(@Newteaname, @IsEcocup, @Iscupsize, @NewPrice , @NewCup, @NewPricefull, @NewSuger , @NewIce, @NewAdd_1, @NewAdd_2, @NewOrderId) ;";
-                                    for (int i = 0; i < count品項; i += 1)
+                                    foreach (OrderLine line in 結帳品項)
                                     {
                                         using (SqlCommand cmd3 = new SqlCommand(strSQLInsert2, con, tran))
                                         {
-                                            cmd3.Parameters.AddWithValue("@Newteaname", str品項[i]);
-                                            cmd3.Parameters.AddWithValue("@IsEcocup", is環保杯[i]);
-                                            cmd3.Parameters.AddWithValue("@Iscupsize", is大小杯[i]);
-                                            cmd3.Parameters.AddWithValue("@NewPrice", int價格[i]);
-                                            cmd3.Parameters.AddWithValue("@NewCup", int杯數[i]);
-                                            cmd3.Parameters.AddWithValue("@NewPricefull", int總價[i]);
-                                            cmd3.Parameters.AddWithValue("@NewSuger", str甜度[i]);
-                                            cmd3.Parameters.AddWithValue("@NewIce", str冰塊[i]);
-                                            cmd3.Parameters.AddWithValue("@NewAdd_1", strAdd_1[i]);
-                                            cmd3.Parameters.AddWithValue("@NewAdd_2", strAdd_2[i]);
+                                            cmd3.Parameters.AddWithValue("@Newteaname", line.品名);
+                                            cmd3.Parameters.AddWithValue("@IsEcocup", line.is環保杯);
+                                            cmd3.Parameters.AddWithValue("@Iscupsize", line.is大杯);
+                                            cmd3.Parameters.AddWithValue("@NewPrice", line.單價);
+                                            cmd3.Parameters.AddWithValue("@NewCup", line.杯數);
+                                            cmd3.Parameters.AddWithValue("@NewPricefull", line.小計);
+                                            cmd3.Parameters.AddWithValue("@NewSuger", line.甜度);
+                                            cmd3.Parameters.AddWithValue("@NewIce", line.冰塊);
+                                            cmd3.Parameters.AddWithValue("@NewAdd_1", line.加料);
+                                            cmd3.Parameters.AddWithValue("@NewAdd_2", line.加味);
                                             cmd3.Parameters.AddWithValue("@NewOrderId", 新訂單編號);
                                             cmd3.ExecuteNonQuery();
                                         }
@@ -334,10 +266,6 @@ namespace WindowsFormsApp1
             DialogResult result = MessageBox.Show($"將會清空目前選單, 請確認是否已結帳輸出訂單", "新增確認", MessageBoxButtons.YesNo);
             if (result == DialogResult.Yes)
             {
-                foreach (ArrayList item in GlobalVar.list訂單集合)
-                {
-                    item.Clear();
-                }
                 GlobalVar.list訂單集合.Clear();
                 GlobalVar.is袋子 = false; //下一筆訂單預設不要袋子
                 listBox訂單.Items.Clear();

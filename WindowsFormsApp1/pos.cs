@@ -10,6 +10,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using WindowsFormsApp1.Models;
 
 namespace WindowsFormsApp1
 {
@@ -198,16 +199,8 @@ namespace WindowsFormsApp1
         }
         void 計算杯數()
         {
-            int Cup = 0;
-            int LC = 0;
-            int SC = 0;
-            foreach (ArrayList item in GlobalVar.list訂單集合)
-            {
-                Cup += (int)item[4];
-                if ((bool)item[2] == false) { SC += (int)item[4]; }
-                else if ((bool)item[2] == true) { LC += (int)item[4]; }
-            }
-            lbl杯子.Text = $"共{Cup}杯({LC}大{SC}小)";
+            CupCount c = CupCount.From(GlobalVar.list訂單集合);
+            lbl杯子.Text = $"共{c.總杯數}杯({c.大杯}大{c.小杯}小)";
         }
         void 清除選擇內容() 
         {
@@ -234,24 +227,9 @@ namespace WindowsFormsApp1
         void listbox重整() 
         {
             listBox訂單.Items.Clear();
-            foreach (ArrayList 品項 in GlobalVar.list訂單集合)
+            foreach (OrderLine 品項 in GlobalVar.list訂單集合)
             {
-                string 品項名稱 = (string)品項[0];
-                string 環保杯 = "";
-                if ((bool)品項[1] == true) { 環保杯 = "(環)"; }
-                ;
-                string 大小杯 = "";
-                if ((bool)品項[2] == false) { 大小杯 = "小"; }
-                else if ((bool)品項[2] == true) { 大小杯 = "大"; }
-                int 杯數 = (int)品項[4];
-                int 單品總價 = (int)品項[5];
-                string 甜度 = (string)品項[6];
-                string 冰塊 = (string)品項[7];
-                string 加料 = (string)品項[8];
-                string 加味 = (string)品項[9];
-
-                string strItem = $"{品項名稱}({大小杯})×{杯數}{環保杯} {甜度} {冰塊} {加料} {加味}{單品總價}元";
-                listBox訂單.Items.Add(strItem);
+                listBox訂單.Items.Add(品項.顯示文字());
             }
         }
 
@@ -260,18 +238,19 @@ namespace WindowsFormsApp1
             if (單品品項 != "")
             {
                 listBox訂單.Items.Clear();
-                ArrayList 訂購單品資料 = new ArrayList();
-                訂購單品資料.Add(單品品項);
-                訂購單品資料.Add(is環保杯);
-                訂購單品資料.Add(is大小杯);
-                訂購單品資料.Add(單價);
-                訂購單品資料.Add(杯數);
-                訂購單品資料.Add(單品總價);
-                訂購單品資料.Add(甜度);
-                訂購單品資料.Add(冰塊);
-                訂購單品資料.Add(加料);
-                訂購單品資料.Add(加味);
-                GlobalVar.list訂單集合.Add(訂購單品資料);
+                GlobalVar.list訂單集合.Add(new OrderLine
+                {
+                    品名 = 單品品項,
+                    is環保杯 = is環保杯,
+                    is大杯 = is大小杯,
+                    單價 = 單價,
+                    杯數 = 杯數,
+                    小計 = 單品總價,
+                    甜度 = 甜度,
+                    冰塊 = 冰塊,
+                    加料 = 加料,
+                    加味 = 加味,
+                });
                 listbox重整();
                 清除選擇內容();
                 btn結帳.Text = $"結帳(共{GlobalVar.結帳金額()}元)";
@@ -307,10 +286,6 @@ namespace WindowsFormsApp1
         {
             if (listBox訂單.Items.Count > 0)
             {
-                foreach (ArrayList 品項 in GlobalVar.list訂單集合)
-                {
-                    品項.Clear();
-                }
                 GlobalVar.list訂單集合.Clear();
                 清除選擇內容();
                 listbox重整();

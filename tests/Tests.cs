@@ -1,7 +1,6 @@
 // 自動測試: 以 WindowsFormsApp1.exe 為參考組件, 測試 GlobalVar 的計算邏輯及資料庫讀取
 // 執行方式見 tests/run-tests.sh
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Data.SqlClient;
 using WindowsFormsApp1;
@@ -58,6 +57,14 @@ static class Tests
         檢查("OrderLine 尚未存檔 DetailId 為 0", 0, 品項.DetailId);
         檢查("OrderLine 訂單總額", 品項.小計 + 2, PricingRules.訂單總額(new List<OrderLine> { 品項 }, true));
 
+        檢查("顯示文字", "奶茶(小)×2(環) 半糖 少冰 珍珠 80元", 品項.顯示文字());
+        檢查("收據文字", "奶茶(小)×2杯(環) 半糖 少冰 珍珠 80元", 品項.收據文字());
+        OrderLine 大杯品項 = OrderLine.Create("紅茶", 30, true, false, 3, "無糖", "去冰", "", 0, "", 0);
+        CupCount 杯數統計 = CupCount.From(new List<OrderLine> { 品項, 大杯品項 });
+        檢查("杯數統計 總杯數", 5, 杯數統計.總杯數);
+        檢查("杯數統計 大杯", 3, 杯數統計.大杯);
+        檢查("杯數統計 小杯", 2, 杯數統計.小杯);
+
         Console.WriteLine("MenuCategory");
         檢查("茶 對應資料表", "teaitem", MenuCategory.茶.TableName());
         檢查("奶茶 對應資料表", "milkteaitem", MenuCategory.奶茶.TableName());
@@ -106,10 +113,9 @@ static class Tests
         return 失敗.Count == 0 ? 0 : 1;
     }
 
-    // 與 pos.cs 加入訂單時的欄位順序相同, [5] 為單品總價
-    static ArrayList 訂單品項(int 單品總價)
+    static OrderLine 訂單品項(int 單品總價)
     {
-        return new ArrayList { "測試", false, true, 單品總價, 1, 單品總價, "無糖", "少冰", "", "" };
+        return new OrderLine { 品名 = "測試", is大杯 = true, 單價 = 單品總價, 杯數 = 1, 小計 = 單品總價, 甜度 = "無糖", 冰塊 = "少冰" };
     }
 
     static int 類別數(int 類別)

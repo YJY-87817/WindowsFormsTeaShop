@@ -73,10 +73,10 @@ WindowsFormsApp1/
 - [x] 測試：把現有計價測試移到 `PricingRules`，補上袋子、空訂單、邊界值
 
 ### 階段 2：以 `OrderLine` 取代 `ArrayList`（1～1.5 天）
-- [ ] `GlobalVar.list訂單集合` → `List<OrderLine>`；`pos`、`checkout` 改用屬性存取
-- [ ] `checkout` 結帳時直接走訪 `OrderLine`，刪除 10 個平行 List
-- [ ] `list查詢訂單集合` 同步改型別（`OrderLine` 加上 `DetailId`）
-- [ ] 測試：`Tests.cs` 的 `訂單品項()` 輔助函式改用 `OrderLine`
+- [x] `GlobalVar.list訂單集合` → `List<OrderLine>`；`pos`、`checkout` 改用屬性存取
+- [x] `checkout` 結帳時直接走訪 `OrderLine`，刪除 10 個平行 List
+- [x] `list查詢訂單集合` 同步改型別（`OrderLine` 加上 `DetailId`）
+- [x] 測試：`Tests.cs` 的 `訂單品項()` 輔助函式改用 `OrderLine`
 
 ### 階段 3：抽出資料存取層（2 天）
 - [ ] `Db`：集中連線字串（來源維持 `App.config`）
