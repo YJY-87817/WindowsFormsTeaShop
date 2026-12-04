@@ -27,6 +27,15 @@ else
 
     echo "== 3. 程式邏輯測試 =="
     mono "$OUT/Tests.exe"
+
+    # 有 xvfb-run 時才執行介面冒煙測試 (CI 的 mono 容器沒有, 會略過)
+    if command -v xvfb-run >/dev/null 2>&1; then
+        echo "== 3b. 介面冒煙測試 (Xvfb) =="
+        mcs -nologo -out:"$OUT/UiSmoke.exe" -r:"$OUT/WindowsFormsApp1.exe" \
+            -r:System.Data.dll -r:System.Windows.Forms.dll -r:System.Drawing.dll tests/UiSmoke.cs
+        xvfb-run -a mono "$OUT/UiSmoke.exe" 2>&1 | grep -v "^Gtk not found"
+        test "${PIPESTATUS[0]}" -eq 0
+    fi
 fi
 
 # 容器內只負責編譯及程式邏輯測試, 資料庫測試由外層執行

@@ -7,17 +7,19 @@ SET XACT_ABORT ON;
 
 BEGIN TRAN;
 
--- 結帳 (checkout.cs): 新增訂單並取得編號
+-- 結帳 (OrderRepository.Save): 新增訂單並取得編號
 DECLARE @newid INT;
-insert into Orders values(3, 2, 1, 137, 1, GETDATE());
+INSERT INTO Orders (NumCup, LargeC, SmallC, Price, Pbag, DayTime) VALUES (3, 2, 1, 137, 1, GETDATE());
 SELECT @newid = CAST(SCOPE_IDENTITY() AS INT);
 IF @newid IS NULL THROW 50001, N'新增訂單後沒有取得訂單編號', 1;
 
--- 結帳 (checkout.cs): 新增訂單明細 (11 個欄位, id 自動編號)
-insert into OrderDetail values(N'紅茶', 0, 1, 30, 2, 80, N'無糖', N'少冰', N'珍珠', N'', @newid);
-insert into OrderDetail values(N'奶茶', 1, 0, 45, 1, 55, N'半糖', N'去冰', N'', N'梅子', @newid);
+-- 結帳 (OrderRepository.Save): 新增訂單明細 (id 自動編號)
+INSERT INTO OrderDetail (teaname, ecocup, cupsize, price, cup, pricefull, sugar, ice, add_1, add_2, OrderID)
+    VALUES (N'紅茶', 0, 1, 30, 2, 80, N'無糖', N'少冰', N'珍珠', N'', @newid);
+INSERT INTO OrderDetail (teaname, ecocup, cupsize, price, cup, pricefull, sugar, ice, add_1, add_2, OrderID)
+    VALUES (N'奶茶', 1, 0, 45, 1, 55, N'半糖', N'去冰', N'', N'梅子', @newid);
 
--- 每日營收 (Dailysales.cs)
+-- 每日營收 (OrderRepository.GetDailySummary)
 DECLARE @start DATETIME = CAST(CAST(GETDATE() AS DATE) AS DATETIME);
 DECLARE @cups INT, @total INT, @eco INT;
 SELECT @cups = SUM(cup), @total = SUM(pricefull), @eco = SUM(CASE WHEN ecocup = 1 THEN cup ELSE 0 END)
@@ -27,15 +29,15 @@ IF @cups <> 3 THROW 50002, N'每日營收杯數錯誤', 1;
 IF @total <> 135 THROW 50003, N'每日營收總額錯誤', 1;
 IF @eco <> 1 THROW 50004, N'環保杯數錯誤', 1;
 
--- 品項管理 (itemset.cs): 新增品項並暫停販售
-insert into teaitem values(N'測試茶', 25, 1);
+-- 品項管理 (MenuRepository): 新增品項並暫停販售
+INSERT INTO teaitem (pname, price, for_sale) VALUES (N'測試茶', 25, 1);
 IF NOT EXISTS (SELECT 1 FROM teaitem where for_sale = 1 AND pname = N'測試茶')
     THROW 50005, N'新增品項失敗', 1;
 UPDATE teaitem SET for_sale = 0 WHERE pname = N'測試茶';
 IF EXISTS (SELECT 1 FROM teaitem where for_sale = 1 AND pname = N'測試茶')
     THROW 50006, N'暫停販售後仍出現在販售清單', 1;
 
--- 訂單查詢 (Order Inquiry.cs): 先刪訂單再刪明細, 不能有外鍵擋住
+-- 訂單查詢 (OrderRepository.Delete): 刪除訂單及明細
 DELETE FROM Orders WHERE OrderID = @newid;
 DELETE FROM OrderDetail WHERE OrderID = @newid;
 IF EXISTS (SELECT 1 FROM OrderDetail WHERE OrderID = @newid) THROW 50007, N'刪除訂單明細失敗', 1;

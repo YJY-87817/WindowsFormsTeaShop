@@ -7,31 +7,30 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using WindowsFormsApp1.Services;
 
 namespace WindowsFormsApp1
 {
     public partial class set : Form
     {
-        public set()
+        readonly MenuCatalog 菜單;
+
+        public set(MenuCatalog 菜單)
         {
+            this.菜單 = 菜單;
             InitializeComponent();
             UITheme.Apply(this);
         }
 
-        private void set_Load(object sender, EventArgs e)
-        {
-
-        }
-
         private void btn訂單查詢_Click(object sender, EventArgs e)
         {
-            Order_Inquiry myOrder_Inquiry = new Order_Inquiry();
+            Order_Inquiry myOrder_Inquiry = new Order_Inquiry(菜單);
             myOrder_Inquiry.ShowDialog();
         }
 
         private void btn品項管理_Click(object sender, EventArgs e)
         {
-          itemset myitemset = new itemset();
+          itemset myitemset = new itemset(菜單);
           myitemset.ShowDialog();
         }
 

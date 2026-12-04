@@ -37,7 +37,7 @@
 ```
 WindowsFormsApp1/
 ├─ Models/          純資料類別（無 UI、無 DB）
-│   ├─ MenuItem.cs        品項：Id, 名稱, 價格, 類別, 是否販售
+│   ├─ Product.cs        品項：Id, 名稱, 價格, 類別, 是否販售
 │   ├─ MenuCategory.cs    enum：茶 / 奶茶 / 無咖啡因 / 加料 / 加味（對應資料表名）
 │   ├─ OrderLine.cs       取代 ArrayList：品名, 單價, 大杯, 環保杯, 杯數, 甜度, 冰塊, 加料, 加味, 小計
 │   └─ Order.cs           OrderId, 時間, 要袋子, Lines, 杯數統計, 總額
@@ -61,51 +61,54 @@ WindowsFormsApp1/
 每個階段都是一個獨立 PR，完成後執行 `tests/run-tests.sh` 並人工點過主要流程。
 
 ### 階段 0：清理（風險低，0.5 天）
-- [ ] 刪除未編譯的 `Form1.cs` / `Form1.Designer.cs` / `Form1.resx`
-- [ ] 確認後移除未使用的 `myteashopDataSet.*`（含 csproj 項目）
-- [ ] 移除空的 `*_Load` 事件、註解掉的 `Console.WriteLine`、未使用的 `scsb` 欄位
-- [ ] `Dailysales` 修正欄位/區域變數同名
+- [x] 刪除未編譯的 `Form1.cs` / `Form1.Designer.cs` / `Form1.resx`
+- [x] 確認後移除未使用的 `myteashopDataSet.*`（含 csproj 項目）
+- [x] 移除空的 `*_Load` 事件、註解掉的 `Console.WriteLine`、未使用的 `scsb` 欄位
+- [x] `Dailysales` 修正欄位/區域變數同名
 
 ### 階段 1：建立模型與計價規則（1 天）
-- [ ] 新增 `OrderLine`、`MenuItem`、`MenuCategory`
-- [ ] 新增 `PricingRules`，把折扣表、袋子 2 元、每頁 12 個按鈕改成具名常數
-- [ ] `GlobalVar.計算單品總價` / `結帳金額` 先改為呼叫 `PricingRules`（保留舊 API，避免一次改太多）
-- [ ] 測試：把現有計價測試移到 `PricingRules`，補上袋子、空訂單、邊界值
+- [x] 新增 `OrderLine`、`Product`、`MenuCategory`
+- [x] 新增 `PricingRules`，把折扣表、袋子 2 元、每頁 12 個按鈕改成具名常數
+- [x] `GlobalVar.計算單品總價` / `結帳金額` 先改為呼叫 `PricingRules`（保留舊 API，避免一次改太多）
+- [x] 測試：把現有計價測試移到 `PricingRules`，補上袋子、空訂單、邊界值
 
 ### 階段 2：以 `OrderLine` 取代 `ArrayList`（1～1.5 天）
-- [ ] `GlobalVar.list訂單集合` → `List<OrderLine>`；`pos`、`checkout` 改用屬性存取
-- [ ] `checkout` 結帳時直接走訪 `OrderLine`，刪除 10 個平行 List
-- [ ] `list查詢訂單集合` 同步改型別（`OrderLine` 加上 `DetailId`）
-- [ ] 測試：`Tests.cs` 的 `訂單品項()` 輔助函式改用 `OrderLine`
+- [x] `GlobalVar.list訂單集合` → `List<OrderLine>`；`pos`、`checkout` 改用屬性存取
+- [x] `checkout` 結帳時直接走訪 `OrderLine`，刪除 10 個平行 List
+- [x] `list查詢訂單集合` 同步改型別（`OrderLine` 加上 `DetailId`）
+- [x] 測試：`Tests.cs` 的 `訂單品項()` 輔助函式改用 `OrderLine`
 
 ### 階段 3：抽出資料存取層（2 天）
-- [ ] `Db`：集中連線字串（來源維持 `App.config`）
-- [ ] `MenuRepository`：以 `MenuCategory` → 資料表名稱的白名單對照，一組方法處理 5 張表；`insert` 一律寫出欄位名稱
-- [ ] `OrderRepository.Save(Order)`：沿用現有交易邏輯
-- [ ] `OrderRepository.RemoveLine / Delete`：**刪除明細 + 更新 Orders 總額放在同一個交易**（修正現有不一致風險），重算總額改用 `PricingRules`（含袋子費用）
-- [ ] `OrderRepository.DailySummary(date)`：改用 SQL `SUM/GROUP BY`，不在 C# 逐筆加總
-- [ ] 統一使用 ADO.NET，逐步移除 LINQ to SQL（`myteashop.dbml`）；或反過來統一用 LINQ to SQL —— 二擇一，建議 ADO.NET（Mono 支援較好、CI 已在用）
-- [ ] 測試：對 Docker DB 測試儲存→查詢→刪品項→總額正確→刪整筆
+- [x] `Db`：集中連線字串（來源維持 `App.config`）
+- [x] `MenuRepository`：以 `MenuCategory` → 資料表名稱的白名單對照，一組方法處理 5 張表；`insert` 一律寫出欄位名稱
+- [x] `OrderRepository.Save(Order)`：沿用現有交易邏輯
+- [x] `OrderRepository.RemoveLine / Delete`：**刪除明細 + 更新 Orders 總額放在同一個交易**（修正現有不一致風險），重算總額改用 `PricingRules`（含袋子費用）
+- [x] `OrderRepository.DailySummary(date)`：改用 SQL `SUM/GROUP BY`，不在 C# 逐筆加總
+- [x] 統一使用 ADO.NET，逐步移除 LINQ to SQL（`myteashop.dbml`）；或反過來統一用 LINQ to SQL —— 二擇一，建議 ADO.NET（Mono 支援較好、CI 已在用）
+- [x] 測試：對 Docker DB 測試儲存→查詢→刪品項→總額正確→刪整筆
 
 ### 階段 4：去除全域狀態（1.5 天）
-- [ ] 新增 `OrderCart`（目前購物車 + 要不要袋子），提供 `Changed` 事件
-- [ ] `pos` 建立 `OrderCart` 並傳給 `checkout` 建構子；兩個畫面訂閱 `Changed` 更新總額，取代 `pos_Activated` 同步
-- [ ] 品項清單由 `MenuRepository` 讀出後以 `List<MenuItem>` 傳入，取代 7 個平行 List
-- [ ] 錯誤訊息改由表單顯示：Repository 拋例外、表單 `catch` 後 `MessageBox`（`GlobalVar` 不再呼叫 UI）
-- [ ] 完成後 `GlobalVar` 只剩相容層或直接刪除
+- [x] 新增 `OrderCart`（目前購物車 + 要不要袋子），提供 `Changed` 事件
+- [x] `pos` 建立 `OrderCart` 並傳給 `checkout` 建構子；兩個畫面訂閱 `Changed` 更新總額，取代 `pos_Activated` 同步
+- [x] 品項清單由 `MenuRepository` 讀出後以 `List<Product>` 傳入，取代 7 個平行 List
+- [x] 錯誤訊息改由表單顯示：Repository 拋例外、表單 `catch` 後 `MessageBox`（`GlobalVar` 不再呼叫 UI）
+- [x] 完成後 `GlobalVar` 只剩相容層或直接刪除
 
 ### 階段 5：UI 共用元件與重複程式（2 天）
-- [ ] `MenuPanel` UserControl：品項按鈕動態產生（取代 36 個寫死的 `btn101`～`btn312`），`pos` 與 `Order Inquiry` 共用
-- [ ] `ReceiptFormatter`：`checkout` 與 `Order Inquiry` 的輸出 txt 共用；`Dailysales.btn輸出_Click` 一併實作
-- [ ] `itemset`：5 個頁籤改為同一個 `ItemEditor` UserControl × 5（傳入 `MenuCategory`），1017 行預計降到 ~200 行
-- [ ] 檔名 `Order Inquiry.cs`（含空白）改為 `OrderInquiry.cs`
+- [x] `ProductPicker`：點餐選擇區（品項按鈕、甜度、冰塊、加料、加味、大小杯、環保杯、杯數）的共用邏輯，`pos` 與 `OrderInquiry` 共用
+  - 實作調整：改為綁定既有控制項的類別，而非 `MenuPanel` UserControl，避免大幅修改 Designer 版面；36 個按鈕仍由 Designer 建立
+  - 順帶修正：甜度、冰塊下拉選單的選擇原本不會存入訂單（一律為預設值）；訂單查詢勾選環保杯時單品價格未更新
+- [x] `ReceiptFormatter` + `FileExport`：`checkout` 與 `OrderInquiry` 的輸出 txt 共用；`Dailysales` 的「輸出」按鈕實作並顯示
+  - 順帶修正：訂單查詢輸出原本寫死開發機路徑，改為「文件」資料夾；收據補上杯數
+- [x] `itemset`：已於階段 3 改為以 `MenuCategory` 參數化的共用方法（1017 → 約 270 行）；未另做 `ItemEditor` UserControl，理由同上
+- [x] 檔名 `Order Inquiry.cs`（含空白）改為 `OrderInquiry.cs`
 
 ### 階段 6（選做）：功能擴充鋪路
 重構完成後，以下需求會變得容易：
 - 品項超過 12 個時自動分頁 / 捲動（`MenuPanel` 動態產生按鈕）
 - 日期區間營收、品項排行（`OrderRepository` 新增查詢即可）
 - 折扣規則調整（只改 `PricingRules`）
-- 資料庫正規化：將 5 張品項表合併為 `MenuItem(category, …)`，`OrderDetail` 改存品項 Id（需資料遷移腳本，另案評估）
+- 資料庫正規化：將 5 張品項表合併為 `Product(category, …)`，`OrderDetail` 改存品項 Id（需資料遷移腳本，另案評估）
 
 ---
 

@@ -35,7 +35,6 @@
   <ItemGroup>
     <Reference Include="System" />
     <Reference Include="System.Core" />
-    <Reference Include="System.Data.Linq" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -59,21 +58,11 @@
     <Compile Include="itemset.Designer.cs">
       <DependentUpon>itemset.cs</DependentUpon>
     </Compile>
-    <Compile Include="myteashop.designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>myteashop.dbml</DependentUpon>
-    </Compile>
-    <Compile Include="myteashopDataSet.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>myteashopDataSet.xsd</DependentUpon>
-    </Compile>
-    <Compile Include="Order Inquiry.cs">
+    <Compile Include="OrderInquiry.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Order Inquiry.Designer.cs">
-      <DependentUpon>Order Inquiry.cs</DependentUpon>
+    <Compile Include="OrderInquiry.Designer.cs">
+      <DependentUpon>OrderInquiry.cs</DependentUpon>
     </Compile>
     <Compile Include="pos.cs">
       <SubType>Form</SubType>
@@ -87,7 +76,21 @@
     <Compile Include="checkout.Designer.cs">
       <DependentUpon>checkout.cs</DependentUpon>
     </Compile>
-    <Compile Include="GlobalVar.cs" />
+    <Compile Include="Data\Db.cs" />
+    <Compile Include="Data\MenuRepository.cs" />
+    <Compile Include="Data\OrderRepository.cs" />
+    <Compile Include="FileExport.cs" />
+    <Compile Include="Models\CupCount.cs" />
+    <Compile Include="Models\DailySummary.cs" />
+    <Compile Include="Models\MenuCategory.cs" />
+    <Compile Include="Models\Product.cs" />
+    <Compile Include="Models\Order.cs" />
+    <Compile Include="Models\OrderLine.cs" />
+    <Compile Include="Services\MenuCatalog.cs" />
+    <Compile Include="Services\OrderCart.cs" />
+    <Compile Include="Services\PricingRules.cs" />
+    <Compile Include="Services\ReceiptFormatter.cs" />
+    <Compile Include="ProductPicker.cs" />
     <Compile Include="UITheme.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -106,15 +109,12 @@
     <EmbeddedResource Include="itemset.resx">
       <DependentUpon>itemset.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Order Inquiry.resx">
-      <DependentUpon>Order Inquiry.cs</DependentUpon>
+    <EmbeddedResource Include="OrderInquiry.resx">
+      <DependentUpon>OrderInquiry.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="set.resx">
       <DependentUpon>set.cs</DependentUpon>
     </EmbeddedResource>
-    <None Include="myteashop.dbml.layout">
-      <DependentUpon>myteashop.dbml</DependentUpon>
-    </None>
     <EmbeddedResource Include="pos.resx">
       <DependentUpon>pos.cs</DependentUpon>
     </EmbeddedResource>
@@ -127,22 +127,6 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
-    <None Include="myteashop.dbml">
-      <Generator>MSLinqToSQLGenerator</Generator>
-      <LastGenOutput>myteashop.designer.cs</LastGenOutput>
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="myteashopDataSet.xsc">
-      <DependentUpon>myteashopDataSet.xsd</DependentUpon>
-    </None>
-    <None Include="myteashopDataSet.xsd">
-      <Generator>MSDataSetGenerator</Generator>
-      <LastGenOutput>myteashopDataSet.Designer.cs</LastGenOutput>
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="myteashopDataSet.xss">
-      <DependentUpon>myteashopDataSet.xsd</DependentUpon>
-    </None>
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
