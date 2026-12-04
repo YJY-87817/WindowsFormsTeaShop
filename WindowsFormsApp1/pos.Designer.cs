@@ -69,26 +69,6 @@
             this.btn302 = new System.Windows.Forms.Button();
             this.btn301 = new System.Windows.Forms.Button();
             this.tabPage奶 = new System.Windows.Forms.TabPage();
-            this.button1 = new System.Windows.Forms.Button();
-            this.button2 = new System.Windows.Forms.Button();
-            this.label5 = new System.Windows.Forms.Label();
-            this.textBox2 = new System.Windows.Forms.TextBox();
-            this.label6 = new System.Windows.Forms.Label();
-            this.label7 = new System.Windows.Forms.Label();
-            this.comboBox5 = new System.Windows.Forms.ComboBox();
-            this.comboBox6 = new System.Windows.Forms.ComboBox();
-            this.groupBox2 = new System.Windows.Forms.GroupBox();
-            this.checkBox3 = new System.Windows.Forms.CheckBox();
-            this.radioButton3 = new System.Windows.Forms.RadioButton();
-            this.radioButton4 = new System.Windows.Forms.RadioButton();
-            this.checkBox4 = new System.Windows.Forms.CheckBox();
-            this.label8 = new System.Windows.Forms.Label();
-            this.label11 = new System.Windows.Forms.Label();
-            this.comboBox7 = new System.Windows.Forms.ComboBox();
-            this.comboBox8 = new System.Windows.Forms.ComboBox();
-            this.button3 = new System.Windows.Forms.Button();
-            this.button17 = new System.Windows.Forms.Button();
-            this.button18 = new System.Windows.Forms.Button();
             this.btn212 = new System.Windows.Forms.Button();
             this.btn211 = new System.Windows.Forms.Button();
             this.btn210 = new System.Windows.Forms.Button();
@@ -102,26 +82,6 @@
             this.btn202 = new System.Windows.Forms.Button();
             this.btn201 = new System.Windows.Forms.Button();
             this.tabPage茶 = new System.Windows.Forms.TabPage();
-            this.button33 = new System.Windows.Forms.Button();
-            this.button32 = new System.Windows.Forms.Button();
-            this.label10 = new System.Windows.Forms.Label();
-            this.textBox1 = new System.Windows.Forms.TextBox();
-            this.label4 = new System.Windows.Forms.Label();
-            this.label3 = new System.Windows.Forms.Label();
-            this.comboBox4 = new System.Windows.Forms.ComboBox();
-            this.comboBox3 = new System.Windows.Forms.ComboBox();
-            this.groupBox1 = new System.Windows.Forms.GroupBox();
-            this.checkBox2 = new System.Windows.Forms.CheckBox();
-            this.radioButton2 = new System.Windows.Forms.RadioButton();
-            this.radioButton1 = new System.Windows.Forms.RadioButton();
-            this.checkBox1 = new System.Windows.Forms.CheckBox();
-            this.label2 = new System.Windows.Forms.Label();
-            this.label1 = new System.Windows.Forms.Label();
-            this.comboBox2 = new System.Windows.Forms.ComboBox();
-            this.comboBox1 = new System.Windows.Forms.ComboBox();
-            this.button15 = new System.Windows.Forms.Button();
-            this.button14 = new System.Windows.Forms.Button();
-            this.button13 = new System.Windows.Forms.Button();
             this.btn112 = new System.Windows.Forms.Button();
             this.btn111 = new System.Windows.Forms.Button();
             this.btn110 = new System.Windows.Forms.Button();
@@ -142,9 +102,7 @@
             this.groupBox4.SuspendLayout();
             this.tabPage無咖啡因.SuspendLayout();
             this.tabPage奶.SuspendLayout();
-            this.groupBox2.SuspendLayout();
             this.tabPage茶.SuspendLayout();
-            this.groupBox1.SuspendLayout();
             this.tabControl1.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -571,22 +529,6 @@
             // tabPage奶
             // 
             this.tabPage奶.BackColor = System.Drawing.Color.Silver;
-            this.tabPage奶.Controls.Add(this.button1);
-            this.tabPage奶.Controls.Add(this.button2);
-            this.tabPage奶.Controls.Add(this.label5);
-            this.tabPage奶.Controls.Add(this.textBox2);
-            this.tabPage奶.Controls.Add(this.label6);
-            this.tabPage奶.Controls.Add(this.label7);
-            this.tabPage奶.Controls.Add(this.comboBox5);
-            this.tabPage奶.Controls.Add(this.comboBox6);
-            this.tabPage奶.Controls.Add(this.groupBox2);
-            this.tabPage奶.Controls.Add(this.label8);
-            this.tabPage奶.Controls.Add(this.label11);
-            this.tabPage奶.Controls.Add(this.comboBox7);
-            this.tabPage奶.Controls.Add(this.comboBox8);
-            this.tabPage奶.Controls.Add(this.button3);
-            this.tabPage奶.Controls.Add(this.button17);
-            this.tabPage奶.Controls.Add(this.button18);
             this.tabPage奶.Controls.Add(this.btn212);
             this.tabPage奶.Controls.Add(this.btn211);
             this.tabPage奶.Controls.Add(this.btn210);
@@ -605,206 +547,6 @@
             this.tabPage奶.Size = new System.Drawing.Size(561, 260);
             this.tabPage奶.TabIndex = 1;
             this.tabPage奶.Text = "奶茶類";
-            // 
-            // button1
-            // 
-            this.button1.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.button1.Location = new System.Drawing.Point(102, 424);
-            this.button1.Name = "button1";
-            this.button1.Size = new System.Drawing.Size(36, 36);
-            this.button1.TabIndex = 58;
-            this.button1.Text = "➖";
-            this.button1.UseVisualStyleBackColor = true;
-            // 
-            // button2
-            // 
-            this.button2.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.button2.Location = new System.Drawing.Point(8, 424);
-            this.button2.Name = "button2";
-            this.button2.Size = new System.Drawing.Size(36, 36);
-            this.button2.TabIndex = 57;
-            this.button2.Text = "➕";
-            this.button2.UseVisualStyleBackColor = true;
-            // 
-            // label5
-            // 
-            this.label5.AutoSize = true;
-            this.label5.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.label5.Location = new System.Drawing.Point(144, 386);
-            this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(54, 26);
-            this.label5.TabIndex = 56;
-            this.label5.Text = "杯數";
-            // 
-            // textBox2
-            // 
-            this.textBox2.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.textBox2.Location = new System.Drawing.Point(8, 383);
-            this.textBox2.Name = "textBox2";
-            this.textBox2.Size = new System.Drawing.Size(132, 35);
-            this.textBox2.TabIndex = 55;
-            // 
-            // label6
-            // 
-            this.label6.AutoSize = true;
-            this.label6.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.label6.Location = new System.Drawing.Point(485, 328);
-            this.label6.Name = "label6";
-            this.label6.Size = new System.Drawing.Size(54, 26);
-            this.label6.TabIndex = 54;
-            this.label6.Text = "加味";
-            // 
-            // label7
-            // 
-            this.label7.AutoSize = true;
-            this.label7.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.label7.Location = new System.Drawing.Point(485, 274);
-            this.label7.Name = "label7";
-            this.label7.Size = new System.Drawing.Size(54, 26);
-            this.label7.TabIndex = 53;
-            this.label7.Text = "加料";
-            // 
-            // comboBox5
-            // 
-            this.comboBox5.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.comboBox5.FormattingEnabled = true;
-            this.comboBox5.Location = new System.Drawing.Point(230, 328);
-            this.comboBox5.Name = "comboBox5";
-            this.comboBox5.Size = new System.Drawing.Size(249, 34);
-            this.comboBox5.TabIndex = 52;
-            // 
-            // comboBox6
-            // 
-            this.comboBox6.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.comboBox6.FormattingEnabled = true;
-            this.comboBox6.Location = new System.Drawing.Point(230, 271);
-            this.comboBox6.Name = "comboBox6";
-            this.comboBox6.Size = new System.Drawing.Size(249, 34);
-            this.comboBox6.TabIndex = 51;
-            // 
-            // groupBox2
-            // 
-            this.groupBox2.Controls.Add(this.checkBox3);
-            this.groupBox2.Controls.Add(this.radioButton3);
-            this.groupBox2.Controls.Add(this.radioButton4);
-            this.groupBox2.Controls.Add(this.checkBox4);
-            this.groupBox2.Location = new System.Drawing.Point(230, 368);
-            this.groupBox2.Name = "groupBox2";
-            this.groupBox2.Size = new System.Drawing.Size(184, 104);
-            this.groupBox2.TabIndex = 50;
-            this.groupBox2.TabStop = false;
-            this.groupBox2.Text = "杯子";
-            // 
-            // checkBox3
-            // 
-            this.checkBox3.AutoSize = true;
-            this.checkBox3.Location = new System.Drawing.Point(101, 60);
-            this.checkBox3.Name = "checkBox3";
-            this.checkBox3.Size = new System.Drawing.Size(77, 25);
-            this.checkBox3.TabIndex = 3;
-            this.checkBox3.Text = "手提袋";
-            this.checkBox3.UseVisualStyleBackColor = true;
-            // 
-            // radioButton3
-            // 
-            this.radioButton3.AutoSize = true;
-            this.radioButton3.Location = new System.Drawing.Point(15, 61);
-            this.radioButton3.Name = "radioButton3";
-            this.radioButton3.Size = new System.Drawing.Size(60, 25);
-            this.radioButton3.TabIndex = 22;
-            this.radioButton3.TabStop = true;
-            this.radioButton3.Text = "小杯";
-            this.radioButton3.UseVisualStyleBackColor = true;
-            // 
-            // radioButton4
-            // 
-            this.radioButton4.AutoSize = true;
-            this.radioButton4.Location = new System.Drawing.Point(15, 29);
-            this.radioButton4.Name = "radioButton4";
-            this.radioButton4.Size = new System.Drawing.Size(60, 25);
-            this.radioButton4.TabIndex = 21;
-            this.radioButton4.TabStop = true;
-            this.radioButton4.Text = "大杯";
-            this.radioButton4.UseVisualStyleBackColor = true;
-            // 
-            // checkBox4
-            // 
-            this.checkBox4.AutoSize = true;
-            this.checkBox4.Font = new System.Drawing.Font("微軟正黑體", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.checkBox4.Location = new System.Drawing.Point(101, 29);
-            this.checkBox4.Name = "checkBox4";
-            this.checkBox4.Size = new System.Drawing.Size(77, 25);
-            this.checkBox4.TabIndex = 20;
-            this.checkBox4.Text = "環保杯";
-            this.checkBox4.UseVisualStyleBackColor = true;
-            // 
-            // label8
-            // 
-            this.label8.AutoSize = true;
-            this.label8.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.label8.Location = new System.Drawing.Point(144, 328);
-            this.label8.Name = "label8";
-            this.label8.Size = new System.Drawing.Size(54, 26);
-            this.label8.TabIndex = 49;
-            this.label8.Text = "冰塊";
-            // 
-            // label11
-            // 
-            this.label11.AutoSize = true;
-            this.label11.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.label11.Location = new System.Drawing.Point(144, 274);
-            this.label11.Name = "label11";
-            this.label11.Size = new System.Drawing.Size(54, 26);
-            this.label11.TabIndex = 48;
-            this.label11.Text = "甜度";
-            // 
-            // comboBox7
-            // 
-            this.comboBox7.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.comboBox7.FormattingEnabled = true;
-            this.comboBox7.Location = new System.Drawing.Point(7, 325);
-            this.comboBox7.Name = "comboBox7";
-            this.comboBox7.Size = new System.Drawing.Size(131, 34);
-            this.comboBox7.TabIndex = 47;
-            // 
-            // comboBox8
-            // 
-            this.comboBox8.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.comboBox8.FormattingEnabled = true;
-            this.comboBox8.Location = new System.Drawing.Point(7, 271);
-            this.comboBox8.Name = "comboBox8";
-            this.comboBox8.Size = new System.Drawing.Size(131, 34);
-            this.comboBox8.TabIndex = 46;
-            // 
-            // button3
-            // 
-            this.button3.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.button3.Location = new System.Drawing.Point(149, 507);
-            this.button3.Name = "button3";
-            this.button3.Size = new System.Drawing.Size(132, 78);
-            this.button3.TabIndex = 44;
-            this.button3.Text = "刪除這筆";
-            this.button3.UseVisualStyleBackColor = true;
-            // 
-            // button17
-            // 
-            this.button17.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.button17.Location = new System.Drawing.Point(8, 507);
-            this.button17.Name = "button17";
-            this.button17.Size = new System.Drawing.Size(132, 78);
-            this.button17.TabIndex = 43;
-            this.button17.Text = "清除重選";
-            this.button17.UseVisualStyleBackColor = true;
-            // 
-            // button18
-            // 
-            this.button18.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.button18.Location = new System.Drawing.Point(420, 507);
-            this.button18.Name = "button18";
-            this.button18.Size = new System.Drawing.Size(132, 78);
-            this.button18.TabIndex = 42;
-            this.button18.Text = "加入訂單";
-            this.button18.UseVisualStyleBackColor = true;
             // 
             // btn212
             // 
@@ -917,22 +659,6 @@
             // tabPage茶
             // 
             this.tabPage茶.BackColor = System.Drawing.Color.Silver;
-            this.tabPage茶.Controls.Add(this.button33);
-            this.tabPage茶.Controls.Add(this.button32);
-            this.tabPage茶.Controls.Add(this.label10);
-            this.tabPage茶.Controls.Add(this.textBox1);
-            this.tabPage茶.Controls.Add(this.label4);
-            this.tabPage茶.Controls.Add(this.label3);
-            this.tabPage茶.Controls.Add(this.comboBox4);
-            this.tabPage茶.Controls.Add(this.comboBox3);
-            this.tabPage茶.Controls.Add(this.groupBox1);
-            this.tabPage茶.Controls.Add(this.label2);
-            this.tabPage茶.Controls.Add(this.label1);
-            this.tabPage茶.Controls.Add(this.comboBox2);
-            this.tabPage茶.Controls.Add(this.comboBox1);
-            this.tabPage茶.Controls.Add(this.button15);
-            this.tabPage茶.Controls.Add(this.button14);
-            this.tabPage茶.Controls.Add(this.button13);
             this.tabPage茶.Controls.Add(this.btn112);
             this.tabPage茶.Controls.Add(this.btn111);
             this.tabPage茶.Controls.Add(this.btn110);
@@ -951,206 +677,6 @@
             this.tabPage茶.Size = new System.Drawing.Size(561, 260);
             this.tabPage茶.TabIndex = 0;
             this.tabPage茶.Text = "茶類";
-            // 
-            // button33
-            // 
-            this.button33.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.button33.Location = new System.Drawing.Point(102, 424);
-            this.button33.Name = "button33";
-            this.button33.Size = new System.Drawing.Size(36, 36);
-            this.button33.TabIndex = 29;
-            this.button33.Text = "➖";
-            this.button33.UseVisualStyleBackColor = true;
-            // 
-            // button32
-            // 
-            this.button32.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.button32.Location = new System.Drawing.Point(8, 424);
-            this.button32.Name = "button32";
-            this.button32.Size = new System.Drawing.Size(36, 36);
-            this.button32.TabIndex = 28;
-            this.button32.Text = "➕";
-            this.button32.UseVisualStyleBackColor = true;
-            // 
-            // label10
-            // 
-            this.label10.AutoSize = true;
-            this.label10.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.label10.Location = new System.Drawing.Point(144, 386);
-            this.label10.Name = "label10";
-            this.label10.Size = new System.Drawing.Size(54, 26);
-            this.label10.TabIndex = 27;
-            this.label10.Text = "杯數";
-            // 
-            // textBox1
-            // 
-            this.textBox1.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.textBox1.Location = new System.Drawing.Point(8, 383);
-            this.textBox1.Name = "textBox1";
-            this.textBox1.Size = new System.Drawing.Size(132, 35);
-            this.textBox1.TabIndex = 26;
-            // 
-            // label4
-            // 
-            this.label4.AutoSize = true;
-            this.label4.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.label4.Location = new System.Drawing.Point(485, 328);
-            this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(54, 26);
-            this.label4.TabIndex = 25;
-            this.label4.Text = "加味";
-            // 
-            // label3
-            // 
-            this.label3.AutoSize = true;
-            this.label3.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.label3.Location = new System.Drawing.Point(485, 274);
-            this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(54, 26);
-            this.label3.TabIndex = 24;
-            this.label3.Text = "加料";
-            // 
-            // comboBox4
-            // 
-            this.comboBox4.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.comboBox4.FormattingEnabled = true;
-            this.comboBox4.Location = new System.Drawing.Point(230, 328);
-            this.comboBox4.Name = "comboBox4";
-            this.comboBox4.Size = new System.Drawing.Size(249, 34);
-            this.comboBox4.TabIndex = 23;
-            // 
-            // comboBox3
-            // 
-            this.comboBox3.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.comboBox3.FormattingEnabled = true;
-            this.comboBox3.Location = new System.Drawing.Point(230, 271);
-            this.comboBox3.Name = "comboBox3";
-            this.comboBox3.Size = new System.Drawing.Size(249, 34);
-            this.comboBox3.TabIndex = 22;
-            // 
-            // groupBox1
-            // 
-            this.groupBox1.Controls.Add(this.checkBox2);
-            this.groupBox1.Controls.Add(this.radioButton2);
-            this.groupBox1.Controls.Add(this.radioButton1);
-            this.groupBox1.Controls.Add(this.checkBox1);
-            this.groupBox1.Location = new System.Drawing.Point(230, 368);
-            this.groupBox1.Name = "groupBox1";
-            this.groupBox1.Size = new System.Drawing.Size(184, 104);
-            this.groupBox1.TabIndex = 21;
-            this.groupBox1.TabStop = false;
-            this.groupBox1.Text = "杯子";
-            // 
-            // checkBox2
-            // 
-            this.checkBox2.AutoSize = true;
-            this.checkBox2.Location = new System.Drawing.Point(101, 60);
-            this.checkBox2.Name = "checkBox2";
-            this.checkBox2.Size = new System.Drawing.Size(77, 25);
-            this.checkBox2.TabIndex = 3;
-            this.checkBox2.Text = "手提袋";
-            this.checkBox2.UseVisualStyleBackColor = true;
-            // 
-            // radioButton2
-            // 
-            this.radioButton2.AutoSize = true;
-            this.radioButton2.Location = new System.Drawing.Point(15, 61);
-            this.radioButton2.Name = "radioButton2";
-            this.radioButton2.Size = new System.Drawing.Size(60, 25);
-            this.radioButton2.TabIndex = 22;
-            this.radioButton2.TabStop = true;
-            this.radioButton2.Text = "小杯";
-            this.radioButton2.UseVisualStyleBackColor = true;
-            // 
-            // radioButton1
-            // 
-            this.radioButton1.AutoSize = true;
-            this.radioButton1.Location = new System.Drawing.Point(15, 29);
-            this.radioButton1.Name = "radioButton1";
-            this.radioButton1.Size = new System.Drawing.Size(60, 25);
-            this.radioButton1.TabIndex = 21;
-            this.radioButton1.TabStop = true;
-            this.radioButton1.Text = "大杯";
-            this.radioButton1.UseVisualStyleBackColor = true;
-            // 
-            // checkBox1
-            // 
-            this.checkBox1.AutoSize = true;
-            this.checkBox1.Font = new System.Drawing.Font("微軟正黑體", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.checkBox1.Location = new System.Drawing.Point(101, 29);
-            this.checkBox1.Name = "checkBox1";
-            this.checkBox1.Size = new System.Drawing.Size(77, 25);
-            this.checkBox1.TabIndex = 20;
-            this.checkBox1.Text = "環保杯";
-            this.checkBox1.UseVisualStyleBackColor = true;
-            // 
-            // label2
-            // 
-            this.label2.AutoSize = true;
-            this.label2.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.label2.Location = new System.Drawing.Point(144, 328);
-            this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(54, 26);
-            this.label2.TabIndex = 19;
-            this.label2.Text = "冰塊";
-            // 
-            // label1
-            // 
-            this.label1.AutoSize = true;
-            this.label1.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.label1.Location = new System.Drawing.Point(144, 274);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(54, 26);
-            this.label1.TabIndex = 18;
-            this.label1.Text = "甜度";
-            // 
-            // comboBox2
-            // 
-            this.comboBox2.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.comboBox2.FormattingEnabled = true;
-            this.comboBox2.Location = new System.Drawing.Point(7, 325);
-            this.comboBox2.Name = "comboBox2";
-            this.comboBox2.Size = new System.Drawing.Size(131, 34);
-            this.comboBox2.TabIndex = 17;
-            // 
-            // comboBox1
-            // 
-            this.comboBox1.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.comboBox1.FormattingEnabled = true;
-            this.comboBox1.Location = new System.Drawing.Point(7, 271);
-            this.comboBox1.Name = "comboBox1";
-            this.comboBox1.Size = new System.Drawing.Size(131, 34);
-            this.comboBox1.TabIndex = 16;
-            // 
-            // button15
-            // 
-            this.button15.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.button15.Location = new System.Drawing.Point(149, 507);
-            this.button15.Name = "button15";
-            this.button15.Size = new System.Drawing.Size(132, 78);
-            this.button15.TabIndex = 14;
-            this.button15.Text = "刪除這筆";
-            this.button15.UseVisualStyleBackColor = true;
-            // 
-            // button14
-            // 
-            this.button14.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.button14.Location = new System.Drawing.Point(8, 507);
-            this.button14.Name = "button14";
-            this.button14.Size = new System.Drawing.Size(132, 78);
-            this.button14.TabIndex = 13;
-            this.button14.Text = "清除重選";
-            this.button14.UseVisualStyleBackColor = true;
-            // 
-            // button13
-            // 
-            this.button13.Font = new System.Drawing.Font("微軟正黑體", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.button13.Location = new System.Drawing.Point(420, 507);
-            this.button13.Name = "button13";
-            this.button13.Size = new System.Drawing.Size(132, 78);
-            this.button13.TabIndex = 12;
-            this.button13.Text = "加入訂單";
-            this.button13.UseVisualStyleBackColor = true;
             // 
             // btn112
             // 
@@ -1335,12 +861,8 @@
             this.tabPage無咖啡因.ResumeLayout(false);
             this.tabPage奶.ResumeLayout(false);
             this.tabPage奶.PerformLayout();
-            this.groupBox2.ResumeLayout(false);
-            this.groupBox2.PerformLayout();
             this.tabPage茶.ResumeLayout(false);
             this.tabPage茶.PerformLayout();
-            this.groupBox1.ResumeLayout(false);
-            this.groupBox1.PerformLayout();
             this.tabControl1.ResumeLayout(false);
             this.ResumeLayout(false);
             this.PerformLayout();
@@ -1374,47 +896,7 @@
         private System.Windows.Forms.ListBox listBox訂單;
         private System.Windows.Forms.TabPage tabPage無咖啡因;
         private System.Windows.Forms.TabPage tabPage奶;
-        private System.Windows.Forms.Button button1;
-        private System.Windows.Forms.Button button2;
-        private System.Windows.Forms.Label label5;
-        private System.Windows.Forms.TextBox textBox2;
-        private System.Windows.Forms.Label label6;
-        private System.Windows.Forms.Label label7;
-        private System.Windows.Forms.ComboBox comboBox5;
-        private System.Windows.Forms.ComboBox comboBox6;
-        private System.Windows.Forms.GroupBox groupBox2;
-        private System.Windows.Forms.CheckBox checkBox3;
-        private System.Windows.Forms.RadioButton radioButton3;
-        private System.Windows.Forms.RadioButton radioButton4;
-        private System.Windows.Forms.CheckBox checkBox4;
-        private System.Windows.Forms.Label label8;
-        private System.Windows.Forms.Label label11;
-        private System.Windows.Forms.ComboBox comboBox7;
-        private System.Windows.Forms.ComboBox comboBox8;
-        private System.Windows.Forms.Button button3;
-        private System.Windows.Forms.Button button17;
-        private System.Windows.Forms.Button button18;
         private System.Windows.Forms.TabPage tabPage茶;
-        private System.Windows.Forms.Button button33;
-        private System.Windows.Forms.Button button32;
-        private System.Windows.Forms.Label label10;
-        private System.Windows.Forms.TextBox textBox1;
-        private System.Windows.Forms.Label label4;
-        private System.Windows.Forms.Label label3;
-        private System.Windows.Forms.ComboBox comboBox4;
-        private System.Windows.Forms.ComboBox comboBox3;
-        private System.Windows.Forms.GroupBox groupBox1;
-        private System.Windows.Forms.CheckBox checkBox2;
-        private System.Windows.Forms.RadioButton radioButton2;
-        private System.Windows.Forms.RadioButton radioButton1;
-        private System.Windows.Forms.CheckBox checkBox1;
-        private System.Windows.Forms.Label label2;
-        private System.Windows.Forms.Label label1;
-        private System.Windows.Forms.ComboBox comboBox2;
-        private System.Windows.Forms.ComboBox comboBox1;
-        private System.Windows.Forms.Button button15;
-        private System.Windows.Forms.Button button14;
-        private System.Windows.Forms.Button button13;
         private System.Windows.Forms.TabControl tabControl1;
         private System.Windows.Forms.Button btn刪除全部;
         private System.Windows.Forms.Button btn312;

@@ -1,13 +1,4 @@
 ﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Data.SqlClient;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 using WindowsFormsApp1.Data;
 using WindowsFormsApp1.Models;
@@ -15,26 +6,39 @@ using WindowsFormsApp1.Services;
 
 namespace WindowsFormsApp1
 {
+    /// <summary>
+    /// 營收查詢: 單日或日期區間的販售統計及品項排行
+    /// </summary>
     public partial class Dailysales : Form
     {
         //最近一次查詢的結果, 輸出時使用
-        DateTime 查詢日期;
-        DailySummary 查詢結果 = null;
+        DateTime 查詢起日;
+        DateTime 查詢迄日;
+        SalesSummary 查詢結果 = null;
 
         public Dailysales()
         {
             InitializeComponent();
             UITheme.Apply(this);
+            dtpSelect.Value = DateTime.Today;
+            dtpEnd.Value = DateTime.Today;
         }
 
         private void btnSelect_Click(object sender, EventArgs e)
         {
             查詢結果 = null;
-            DateTime 日期 = dtpSelect.Value.Date;
-            DailySummary 統計;
+            textBox1.Text = "";
+            DateTime 起日 = dtpSelect.Value.Date;
+            DateTime 迄日 = dtpEnd.Value.Date;
+            if (迄日 < 起日)
+            {
+                MessageBox.Show("結束日期不可早於開始日期");
+                return;
+            }
+            SalesSummary 統計;
             try
             {
-                統計 = OrderRepository.GetDailySummary(日期);
+                統計 = OrderRepository.GetSalesSummary(起日, 迄日);
             }
             catch (Exception ex)
             {
@@ -44,13 +48,13 @@ namespace WindowsFormsApp1
 
             if (統計.明細筆數 == 0)
             {
-                textBox1.Text = "";
-                MessageBox.Show("查無當天販售資料");
+                MessageBox.Show(起日 == 迄日 ? "查無當天販售資料" : "查無此期間販售資料");
                 return;
             }
-            查詢日期 = 日期;
+            查詢起日 = 起日;
+            查詢迄日 = 迄日;
             查詢結果 = 統計;
-            textBox1.Text = ReceiptFormatter.每日營收摘要(統計);
+            textBox1.Lines = ReceiptFormatter.營收報表(起日, 迄日, 統計).ToArray();
         }
 
         private void btn輸出_Click(object sender, EventArgs e)
@@ -60,7 +64,8 @@ namespace WindowsFormsApp1
                 MessageBox.Show("請先查詢有販售資料的日期");
                 return;
             }
-            if (FileExport.另存文字檔(ReceiptFormatter.營收檔名(查詢日期), ReceiptFormatter.每日營收(查詢日期, 查詢結果)) == true)
+            if (FileExport.另存文字檔(ReceiptFormatter.營收檔名(查詢起日, 查詢迄日),
+                ReceiptFormatter.營收報表(查詢起日, 查詢迄日, 查詢結果)) == true)
             {
                 MessageBox.Show("營收輸出成功");
             }

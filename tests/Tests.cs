@@ -75,10 +75,18 @@ static class Tests
         檢查("收據袋子", true, 收據.Contains("(塑膠袋 2 元)"));
         檢查("收據總額", true, 收據.Contains($"總共 {品項.小計 + 大杯品項.小計 + 2} 元"));
         檢查("不要袋子時沒有袋子行", false, ReceiptFormatter.訂單(7, 時間, new List<OrderLine> { 品項 }, false).Contains("(塑膠袋 2 元)"));
-        DailySummary 日統計 = new DailySummary { 明細筆數 = 2, 總杯數 = 5, 大杯 = 3, 小杯 = 2, 環保杯 = 1, 總額 = 200 };
-        檢查("營收檔名", "20260102營收.txt", ReceiptFormatter.營收檔名(時間.Date));
-        檢查("營收摘要", "總共販賣5杯(3大2小)-環保杯:1-總額200元", ReceiptFormatter.每日營收摘要(日統計));
-        檢查("營收內容含總額", true, ReceiptFormatter.每日營收(時間.Date, 日統計).Contains("總額 200 元 (不含塑膠袋)"));
+        SalesSummary 日統計 = new SalesSummary { 訂單數 = 2, 明細筆數 = 2, 總杯數 = 5, 大杯 = 3, 小杯 = 2, 環保杯 = 1, 總額 = 200, 袋子數 = 1 };
+        日統計.品項排行.Add(new ProductSales { 品名 = "紅茶", 杯數 = 3, 金額 = 90 });
+        日統計.品項排行.Add(new ProductSales { 品名 = "奶茶", 杯數 = 2, 金額 = 110 });
+        List<string> 報表 = ReceiptFormatter.營收報表(時間.Date, 時間.Date, 日統計);
+        檢查("單日營收檔名", "20260102營收.txt", ReceiptFormatter.營收檔名(時間.Date, 時間.Date));
+        檢查("區間營收檔名", "20260102-20260105營收.txt", ReceiptFormatter.營收檔名(時間.Date, 時間.Date.AddDays(3)));
+        檢查("單日期間文字", "期間 2026/01/02", 報表[0]);
+        檢查("區間期間文字", "2026/01/02 ～ 2026/01/05", ReceiptFormatter.期間(時間.Date, 時間.Date.AddDays(3)));
+        檢查("報表含杯數", true, 報表.Contains("訂單 2 筆, 共 5 杯 (3 大 2 小), 環保杯 1 杯"));
+        檢查("報表合計含袋子", true, 報表.Contains("合計 202 元"));
+        檢查("報表排行第一名", true, 報表.Contains("1. 紅茶 3 杯 90 元"));
+        檢查("報表排行第二名", true, 報表.Contains("2. 奶茶 2 杯 110 元"));
 
         Console.WriteLine("MenuCategory");
         檢查("茶 對應資料表", "teaitem", MenuCategory.茶.TableName());
@@ -133,10 +141,6 @@ static class Tests
         檢查("加料第一筆 0 元", 0, 菜單.加料[0].價格);
         檢查("加味第一筆為「不加」", "", 菜單.加味[0].名稱);
         檢查("加味第一筆 0 元", 0, 菜單.加味[0].價格);
-        foreach (MenuCategory 類別 in new[] { MenuCategory.茶, MenuCategory.奶茶, MenuCategory.無咖啡因 })
-        {
-            檢查($"{類別} 不超過 {PricingRules.每頁品項數} 個按鈕", true, 菜單.飲品Of(類別).Count <= PricingRules.每頁品項數);
-        }
         int 第一次數量 = 菜單.飲品.Count;
         菜單.Reload();
         檢查("重複更新不會重複加入", 第一次數量, 菜單.飲品.Count);
@@ -197,12 +201,37 @@ static class Tests
             檢查("明細內容", 奶茶.顯示文字(), order.品項[1].顯示文字());
             檢查("明細有 DetailId", true, order.品項[0].DetailId > 0);
 
-            DailySummary 統計 = OrderRepository.GetDailySummary(日期.Date);
+            SalesSummary 統計 = OrderRepository.GetDailySummary(日期.Date);
             檢查("每日統計 杯數", 3, 統計.總杯數);
             檢查("每日統計 大小杯", "2大 1小", $"{統計.大杯}大 {統計.小杯}小");
             檢查("每日統計 環保杯", 1, 統計.環保杯);
             檢查("每日統計 總額 (不含袋子)", 130, 統計.總額);
             檢查("隔天沒有資料", 0, OrderRepository.GetDailySummary(日期.Date.AddDays(1)).明細筆數);
+            檢查("每日統計 訂單數", 1, 統計.訂單數);
+            檢查("每日統計 袋子數", 1, 統計.袋子數);
+            檢查("排行 第一名為杯數最多", "紅茶 2杯 80元", $"{統計.品項排行[0].品名} {統計.品項排行[0].杯數}杯 {統計.品項排行[0].金額}元");
+            檢查("排行 品項數", 2, 統計.品項排行.Count);
+
+            //隔天再一筆不要袋子的訂單, 測試日期區間
+            int 隔天訂單 = OrderRepository.Save(new List<OrderLine> { 奶茶, 奶茶 }, false, 日期.AddDays(1));
+            try
+            {
+                SalesSummary 區間 = OrderRepository.GetSalesSummary(日期.Date, 日期.Date.AddDays(1));
+                檢查("區間 訂單數", 2, 區間.訂單數);
+                檢查("區間 杯數", 5, 區間.總杯數);
+                檢查("區間 總額", 130 + 100, 區間.總額);
+                檢查("區間 袋子數", 1, 區間.袋子數);
+                檢查("區間 排行第一名", "奶茶 3杯 150元", $"{區間.品項排行[0].品名} {區間.品項排行[0].杯數}杯 {區間.品項排行[0].金額}元");
+                檢查("只查隔天", 2, OrderRepository.GetSalesSummary(日期.Date.AddDays(1), 日期.Date.AddDays(1)).總杯數);
+            }
+            finally
+            {
+                OrderRepository.Delete(隔天訂單);
+            }
+            bool 日期錯誤 = false;
+            try { OrderRepository.GetSalesSummary(日期.Date.AddDays(1), 日期.Date); }
+            catch (ArgumentException) { 日期錯誤 = true; }
+            檢查("結束日期早於開始日期", true, 日期錯誤);
 
             OrderRepository.AddLine(orderId, OrderLine.Create("綠茶", 30, false, false, 1, "微糖", "正常冰", "", 0, "", 0)); // 25
             order = OrderRepository.Find(orderId);

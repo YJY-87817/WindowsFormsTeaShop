@@ -131,35 +131,78 @@ namespace WindowsFormsApp1.Data
         /// <summary>
         /// 一天的販售統計
         /// </summary>
-        public static DailySummary GetDailySummary(DateTime 日期)
+        public static SalesSummary GetDailySummary(DateTime 日期)
         {
-            string strSQL = "SELECT COUNT(*) AS 筆數,"
+            return GetSalesSummary(日期, 日期);
+        }
+
+        /// <summary>
+        /// 期間的販售統計及品項排行 (起訖日期都包含在內)
+        /// </summary>
+        public static SalesSummary GetSalesSummary(DateTime 起日, DateTime 迄日)
+        {
+            if (迄日.Date < 起日.Date)
+            {
+                throw new ArgumentException("結束日期不可早於開始日期");
+            }
+            const string 條件 = " FROM OrderDetail d JOIN Orders o ON o.OrderID = d.OrderID"
+                              + " WHERE o.DayTime >= @start AND o.DayTime < @end";
+            string 統計SQL = "SELECT COUNT(*) AS 筆數,"
+                            + " COUNT(DISTINCT o.OrderID) AS 訂單數,"
                             + " ISNULL(SUM(d.cup), 0) AS 杯數,"
                             + " ISNULL(SUM(CASE WHEN d.cupsize = 1 THEN d.cup ELSE 0 END), 0) AS 大杯,"
                             + " ISNULL(SUM(CASE WHEN d.cupsize = 0 THEN d.cup ELSE 0 END), 0) AS 小杯,"
                             + " ISNULL(SUM(CASE WHEN d.ecocup = 1 THEN d.cup ELSE 0 END), 0) AS 環保杯,"
                             + " ISNULL(SUM(d.pricefull), 0) AS 總額"
-                            + " FROM OrderDetail d JOIN Orders o ON o.OrderID = d.OrderID"
-                            + " WHERE o.DayTime >= @start AND o.DayTime < @end;";
+                            + 條件 + ";";
+            string 袋子SQL = "SELECT COUNT(*) FROM Orders o WHERE o.Pbag = 1 AND o.DayTime >= @start AND o.DayTime < @end"
+                            + " AND EXISTS (SELECT 1 FROM OrderDetail d WHERE d.OrderID = o.OrderID);";
+            string 排行SQL = "SELECT d.teaname AS 品名, SUM(d.cup) AS 杯數, SUM(d.pricefull) AS 金額"
+                            + 條件
+                            + " GROUP BY d.teaname ORDER BY SUM(d.cup) DESC, SUM(d.pricefull) DESC, d.teaname;";
+
+            SalesSummary 統計 = new SalesSummary();
             using (SqlConnection con = Db.Open())
-            using (SqlCommand cmd = new SqlCommand(strSQL, con))
             {
-                cmd.Parameters.AddWithValue("@start", 日期.Date);
-                cmd.Parameters.AddWithValue("@end", 日期.Date.AddDays(1));
+                using (SqlCommand cmd = 期間查詢(統計SQL, con, 起日, 迄日))
                 using (SqlDataReader reader = cmd.ExecuteReader())
                 {
                     reader.Read();
-                    return new DailySummary
+                    統計.明細筆數 = (int)reader["筆數"];
+                    統計.訂單數 = (int)reader["訂單數"];
+                    統計.總杯數 = (int)reader["杯數"];
+                    統計.大杯 = (int)reader["大杯"];
+                    統計.小杯 = (int)reader["小杯"];
+                    統計.環保杯 = (int)reader["環保杯"];
+                    統計.總額 = (int)reader["總額"];
+                }
+                using (SqlCommand cmd = 期間查詢(袋子SQL, con, 起日, 迄日))
+                {
+                    統計.袋子數 = (int)cmd.ExecuteScalar();
+                }
+                using (SqlCommand cmd = 期間查詢(排行SQL, con, 起日, 迄日))
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read() == true)
                     {
-                        明細筆數 = (int)reader["筆數"],
-                        總杯數 = (int)reader["杯數"],
-                        大杯 = (int)reader["大杯"],
-                        小杯 = (int)reader["小杯"],
-                        環保杯 = (int)reader["環保杯"],
-                        總額 = (int)reader["總額"],
-                    };
+                        統計.品項排行.Add(new ProductSales
+                        {
+                            品名 = (string)reader["品名"],
+                            杯數 = (int)reader["杯數"],
+                            金額 = (int)reader["金額"],
+                        });
+                    }
                 }
             }
+            return 統計;
+        }
+
+        static SqlCommand 期間查詢(string strSQL, SqlConnection con, DateTime 起日, DateTime 迄日)
+        {
+            SqlCommand cmd = new SqlCommand(strSQL, con);
+            cmd.Parameters.AddWithValue("@start", 起日.Date);
+            cmd.Parameters.AddWithValue("@end", 迄日.Date.AddDays(1));
+            return cmd;
         }
 
         static Order Find(SqlConnection con, SqlTransaction tran, int orderId)

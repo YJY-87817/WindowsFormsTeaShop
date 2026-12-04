@@ -5,7 +5,7 @@ using WindowsFormsApp1.Models;
 namespace WindowsFormsApp1.Services
 {
     /// <summary>
-    /// 產生輸出的文字內容 (訂單、每日營收)
+    /// 產生輸出的文字內容 (訂單、營收報表)
     /// </summary>
     public static class ReceiptFormatter
     {
@@ -41,30 +41,37 @@ namespace WindowsFormsApp1.Services
             return lines;
         }
 
-        /// <summary>每日營收 txt 預設檔名</summary>
-        public static string 營收檔名(DateTime 日期)
+        /// <summary>營收 txt 預設檔名</summary>
+        public static string 營收檔名(DateTime 起日, DateTime 迄日)
         {
-            return $"{日期:yyyyMMdd}營收.txt";
+            return 起日.Date == 迄日.Date ? $"{起日:yyyyMMdd}營收.txt" : $"{起日:yyyyMMdd}-{迄日:yyyyMMdd}營收.txt";
         }
 
-        /// <summary>每日營收 txt 內容</summary>
-        public static List<string> 每日營收(DateTime 日期, DailySummary 統計)
+        /// <summary>期間文字, 同一天只顯示一個日期</summary>
+        public static string 期間(DateTime 起日, DateTime 迄日)
         {
-            return new List<string>
+            return 起日.Date == 迄日.Date ? $"{起日:yyyy/MM/dd}" : $"{起日:yyyy/MM/dd} ～ {迄日:yyyy/MM/dd}";
+        }
+
+        /// <summary>營收報表內容 (畫面顯示及輸出 txt 共用)</summary>
+        public static List<string> 營收報表(DateTime 起日, DateTime 迄日, SalesSummary 統計)
+        {
+            List<string> lines = new List<string>
             {
-                "------------------------- 每日營收 -------------------------",
-                $"日期 {日期:yyyy/MM/dd}",
-                $"總杯數 {統計.總杯數} 杯 ({統計.大杯} 大 {統計.小杯} 小)",
-                $"環保杯 {統計.環保杯} 杯",
-                $"總額 {統計.總額} 元 (不含塑膠袋)",
-                "--------------------------------------------------------------",
+                $"期間 {期間(起日, 迄日)}",
+                $"訂單 {統計.訂單數} 筆, 共 {統計.總杯數} 杯 ({統計.大杯} 大 {統計.小杯} 小), 環保杯 {統計.環保杯} 杯",
+                $"品項總額 {統計.總額} 元",
+                $"塑膠袋 {統計.袋子數} 個, {統計.袋子數 * PricingRules.袋子費用} 元",
+                $"合計 {統計.總額 + 統計.袋子數 * PricingRules.袋子費用} 元",
+                "",
+                "== 品項排行 (依杯數) ==",
             };
-        }
-
-        /// <summary>每日營收畫面顯示的一行摘要</summary>
-        public static string 每日營收摘要(DailySummary 統計)
-        {
-            return $"總共販賣{統計.總杯數}杯({統計.大杯}大{統計.小杯}小)-環保杯:{統計.環保杯}-總額{統計.總額}元";
+            for (int i = 0; i < 統計.品項排行.Count; i += 1)
+            {
+                ProductSales p = 統計.品項排行[i];
+                lines.Add($"{i + 1}. {p.品名} {p.杯數} 杯 {p.金額} 元");
+            }
+            return lines;
         }
     }
 }

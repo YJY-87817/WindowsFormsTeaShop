@@ -13,9 +13,6 @@ namespace WindowsFormsApp1.Services
         /// <summary>手提袋費用</summary>
         public const int 袋子費用 = 2;
 
-        /// <summary>點餐畫面每個類別最多顯示的品項按鈕數</summary>
-        public const int 每頁品項數 = 12;
-
         /// <summary>大杯使用環保杯的折扣</summary>
         public const int 大杯環保杯折扣 = 10;
 

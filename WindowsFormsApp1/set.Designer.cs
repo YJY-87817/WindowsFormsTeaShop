@@ -65,7 +65,7 @@
             this.btn營收.Name = "btn營收";
             this.btn營收.Size = new System.Drawing.Size(124, 124);
             this.btn營收.TabIndex = 3;
-            this.btn營收.Text = "當日販售查詢";
+            this.btn營收.Text = "營收查詢";
             this.btn營收.UseVisualStyleBackColor = true;
             this.btn營收.Click += new System.EventHandler(this.btn營收_Click);
             // 

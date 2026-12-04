@@ -81,9 +81,9 @@
     <Compile Include="Data\OrderRepository.cs" />
     <Compile Include="FileExport.cs" />
     <Compile Include="Models\CupCount.cs" />
-    <Compile Include="Models\DailySummary.cs" />
     <Compile Include="Models\MenuCategory.cs" />
     <Compile Include="Models\Product.cs" />
+    <Compile Include="Models\SalesSummary.cs" />
     <Compile Include="Models\Order.cs" />
     <Compile Include="Models\OrderLine.cs" />
     <Compile Include="Services\MenuCatalog.cs" />
