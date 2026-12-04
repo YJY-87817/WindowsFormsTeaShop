@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Windows.Forms;
 using WindowsFormsApp1.Data;
 using WindowsFormsApp1.Models;
+using WindowsFormsApp1.Services;
 
 namespace WindowsFormsApp1
 {
@@ -34,8 +35,11 @@ namespace WindowsFormsApp1
 
         readonly Dictionary<MenuCategory, 類別頁籤> 頁籤 = new Dictionary<MenuCategory, 類別頁籤>();
 
-        public itemset()
+        readonly MenuCatalog 菜單;
+
+        public itemset(MenuCatalog 菜單)
         {
+            this.菜單 = 菜單;
             InitializeComponent();
             UITheme.Apply(this);
             加入頁籤(MenuCategory.茶, "茶類", comboTea, txtTeap, txtNewT, txtPriceT);
@@ -244,7 +248,15 @@ namespace WindowsFormsApp1
         private void btn更新_Click(object sender, EventArgs e)
         {
             資料更新();
-            GlobalVar.連線更新資料();
+            try
+            {
+                菜單.Reload(); //同步更新點餐畫面的品項按鈕
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"點餐畫面品項更新失敗\n{ex.Message}");
+                return;
+            }
             MessageBox.Show("更新完成");
         }
 

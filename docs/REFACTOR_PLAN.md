@@ -88,11 +88,11 @@ WindowsFormsApp1/
 - [x] 測試：對 Docker DB 測試儲存→查詢→刪品項→總額正確→刪整筆
 
 ### 階段 4：去除全域狀態（1.5 天）
-- [ ] 新增 `OrderCart`（目前購物車 + 要不要袋子），提供 `Changed` 事件
-- [ ] `pos` 建立 `OrderCart` 並傳給 `checkout` 建構子；兩個畫面訂閱 `Changed` 更新總額，取代 `pos_Activated` 同步
-- [ ] 品項清單由 `MenuRepository` 讀出後以 `List<Product>` 傳入，取代 7 個平行 List
-- [ ] 錯誤訊息改由表單顯示：Repository 拋例外、表單 `catch` 後 `MessageBox`（`GlobalVar` 不再呼叫 UI）
-- [ ] 完成後 `GlobalVar` 只剩相容層或直接刪除
+- [x] 新增 `OrderCart`（目前購物車 + 要不要袋子），提供 `Changed` 事件
+- [x] `pos` 建立 `OrderCart` 並傳給 `checkout` 建構子；兩個畫面訂閱 `Changed` 更新總額，取代 `pos_Activated` 同步
+- [x] 品項清單由 `MenuRepository` 讀出後以 `List<Product>` 傳入，取代 7 個平行 List
+- [x] 錯誤訊息改由表單顯示：Repository 拋例外、表單 `catch` 後 `MessageBox`（`GlobalVar` 不再呼叫 UI）
+- [x] 完成後 `GlobalVar` 只剩相容層或直接刪除
 
 ### 階段 5：UI 共用元件與重複程式（2 天）
 - [ ] `MenuPanel` UserControl：品項按鈕動態產生（取代 36 個寫死的 `btn101`～`btn312`），`pos` 與 `Order Inquiry` 共用

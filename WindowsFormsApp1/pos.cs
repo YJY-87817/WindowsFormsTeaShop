@@ -11,6 +11,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using WindowsFormsApp1.Models;
+using WindowsFormsApp1.Services;
 
 namespace WindowsFormsApp1
 {
@@ -31,10 +32,15 @@ namespace WindowsFormsApp1
         string 加味 = "";
         bool is大小杯 = true; //true:大杯 false:小杯
         bool is環保杯 = false; //true:有環保杯
+        readonly MenuCatalog 菜單 = new MenuCatalog();
+        readonly OrderCart 購物車 = new OrderCart();
+
         public pos()
         {
             InitializeComponent();
             UITheme.Apply(this);
+            購物車.Changed += (o, e) => 顯示購物車();
+            菜單.Changed += (o, e) => { 品項更新(); 清除選擇內容(); };
         }
 
         private void Form1_Load(object sender, EventArgs e)
@@ -51,14 +57,13 @@ namespace WindowsFormsApp1
             list品項按鈕集合3.Add(btn305); list品項按鈕集合3.Add(btn306); list品項按鈕集合3.Add(btn307); list品項按鈕集合3.Add(btn308);
             list品項按鈕集合3.Add(btn309); list品項按鈕集合3.Add(btn310); list品項按鈕集合3.Add(btn311); list品項按鈕集合3.Add(btn312);
 
-            //連線字串設定在 App.config (預設為 Docker 測試資料庫)
-            GlobalVar.strDBConnectionString = Properties.Settings.Default.myteashopConnectionString;
-            bool is讀取成功 = GlobalVar.連線更新資料();
-
-            品項更新();
-            if (is讀取成功 == false || GlobalVar.list加料.Count == 0 || GlobalVar.list加味.Count == 0)
+            try
             {
-                MessageBox.Show("品項資料讀取失敗, 請確認資料庫連線及加料/加味資料後再重新開啟");
+                菜單.Reload(); //成功後由 Changed 事件更新按鈕
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"品項資料讀取失敗, 請確認資料庫連線及加料/加味資料後再重新開啟\n{ex.Message}");
                 Close();
                 return;
             }
@@ -69,70 +74,55 @@ namespace WindowsFormsApp1
             combo甜度.SelectedIndex = 3;
             甜度 = list甜度[3];
             combo加料.SelectedIndex = 0;
-            加料 = GlobalVar.list加料[0];
+            加料 = 菜單.加料[0].名稱;
             combo加味.SelectedIndex = 0;
-            加味 = GlobalVar.list加味[0];
+            加味 = 菜單.加味[0].名稱;
             杯數 = 1;
             txt杯數.Text = $"{杯數}";
             chk環保杯.Checked = false;
             chk手提袋.Checked = false;
             radio大杯.Checked = true;
-            btn結帳.Text = $"結帳(共{GlobalVar.結帳金額()}元)";
+            顯示購物車();
             計算單品總價();
+        }
+
+        /// <summary>
+        /// 購物車內容改變時更新訂單清單、杯數、總額及手提袋
+        /// </summary>
+        void 顯示購物車()
+        {
+            listbox重整();
+            計算杯數();
+            chk手提袋.Checked = 購物車.要袋子;
+            btn結帳.Text = $"結帳(共{購物車.總額}元)";
         }
 
         void 品項更新()
         {
-            foreach (Button btn in list品項按鈕集合1)
-            {
-                btn.Text = string.Empty;
-                btn.Tag = null;
-                btn.Click -= dButton_Click;
-            }
-            foreach (Button btn in list品項按鈕集合2)
-            {
-                btn.Text = string.Empty;
-                btn.Tag = null;
-                btn.Click -= dButton_Click;
-            }
-            foreach (Button btn in list品項按鈕集合3)
-            {
-                btn.Text = string.Empty;
-                btn.Tag = null;
-                btn.Click -= dButton_Click;
-            }
-
-            int f = 0; int s = 0; int t = 0;
+            //依類別把販售中飲品放到各頁籤的按鈕上, Tag 存放 Product
+            List<Button>[] 各頁按鈕 = { list品項按鈕集合1, list品項按鈕集合2, list品項按鈕集合3 };
+            MenuCategory[] 各頁類別 = { MenuCategory.茶, MenuCategory.奶茶, MenuCategory.無咖啡因 };
             int 未顯示 = 0;
-            for (int i = 0; i < GlobalVar.btnlistId.Count; i += 1)
+            for (int page = 0; page < 各頁按鈕.Length; page += 1)
             {
-                if ((GlobalVar.btnlistId[i] == 0 && f >= list品項按鈕集合1.Count)
-                    || (GlobalVar.btnlistId[i] == 1 && s >= list品項按鈕集合2.Count)
-                    || (GlobalVar.btnlistId[i] == 2 && t >= list品項按鈕集合3.Count))
+                foreach (Button btn in 各頁按鈕[page])
                 {
-                    未顯示 += 1; //該頁按鈕已滿
-                    continue;
+                    btn.Text = string.Empty;
+                    btn.Tag = null;
+                    btn.Click -= dButton_Click;
                 }
-                if (GlobalVar.btnlistId[i] == 0)
+                List<Product> 品項 = 菜單.飲品Of(各頁類別[page]);
+                for (int i = 0; i < 品項.Count; i += 1)
                 {
-                    list品項按鈕集合1[f].Text = $"{GlobalVar.list商品名稱[i]}\n{GlobalVar.list商品價格[i]}元";
-                    list品項按鈕集合1[f].Tag = i;
-                    list品項按鈕集合1[f].Click += dButton_Click;
-                    f += 1;
-                }
-                else if (GlobalVar.btnlistId[i] == 1)
-                {
-                    list品項按鈕集合2[s].Text = $"{GlobalVar.list商品名稱[i]}\n{GlobalVar.list商品價格[i]}元";
-                    list品項按鈕集合2[s].Tag = i;
-                    list品項按鈕集合2[s].Click += dButton_Click;
-                    s += 1;
-                }
-                else if (GlobalVar.btnlistId[i] == 2)
-                {
-                    list品項按鈕集合3[t].Text = $"{GlobalVar.list商品名稱[i]}\n{GlobalVar.list商品價格[i]}元";
-                    list品項按鈕集合3[t].Tag = i;
-                    list品項按鈕集合3[t].Click += dButton_Click;
-                    t += 1;
+                    if (i >= 各頁按鈕[page].Count)
+                    {
+                        未顯示 += 1; //該頁按鈕已滿
+                        continue;
+                    }
+                    Button btn = 各頁按鈕[page][i];
+                    btn.Text = $"{品項[i].名稱}\n{品項[i].價格}元";
+                    btn.Tag = 品項[i];
+                    btn.Click += dButton_Click;
                 }
             }
             //依有無品項更新按鈕外觀 (空位按鈕停用)
@@ -141,7 +131,7 @@ namespace WindowsFormsApp1
             list品項按鈕集合3.ForEach(b => UITheme.SetProductSelected(b, false));
             if (未顯示 > 0)
             {
-                MessageBox.Show($"每類最多顯示 {list品項按鈕集合1.Count} 個販售中品項, 有 {未顯示} 個品項未顯示, 請至品項管理調整");
+                MessageBox.Show($"每類最多顯示 {PricingRules.每頁品項數} 個販售中品項, 有 {未顯示} 個品項未顯示, 請至品項管理調整");
             }
 
             list甜度.Clear();
@@ -166,14 +156,8 @@ namespace WindowsFormsApp1
             {
                 combo冰塊.Items.Add($"{list冰塊[i]}");
             }
-            for (int i = 0; i < GlobalVar.list加料.Count; i += 1)
-            {
-                combo加料.Items.Add($"{GlobalVar.list加料[i]}");
-            }
-            for (int i = 0; i < GlobalVar.list加味.Count; i += 1)
-            {
-                combo加味.Items.Add($"{GlobalVar.list加味[i]}");
-            }
+            菜單.加料.ForEach(x => combo加料.Items.Add(x.名稱));
+            菜單.加味.ForEach(x => combo加味.Items.Add(x.名稱));
         }
 
         void 計算單品總價()
@@ -191,15 +175,15 @@ namespace WindowsFormsApp1
                 txt單品總價.Text = $"0";
                 return;
             }
-            單品總價 = GlobalVar.計算單品總價(單價,
-                GlobalVar.list加料價格[combo加料.SelectedIndex],
-                GlobalVar.list加味價格[combo加味.SelectedIndex],
+            單品總價 = PricingRules.單品總價(單價,
+                菜單.加料[combo加料.SelectedIndex].價格,
+                菜單.加味[combo加味.SelectedIndex].價格,
                 radio大杯.Checked, chk環保杯.Checked, 杯數);
             txt單品總價.Text = $"{單品總價}";
         }
         void 計算杯數()
         {
-            CupCount c = CupCount.From(GlobalVar.list訂單集合);
+            CupCount c = 購物車.杯數;
             lbl杯子.Text = $"共{c.總杯數}杯({c.大杯}大{c.小杯}小)";
         }
         void 清除選擇內容() 
@@ -214,9 +198,9 @@ namespace WindowsFormsApp1
             combo甜度.SelectedIndex = 3;
             甜度 = list甜度[3];
             combo加料.SelectedIndex = 0;
-            加料 = GlobalVar.list加料[0];
+            加料 = 菜單.加料[0].名稱;
             combo加味.SelectedIndex = 0;
-            加味 = GlobalVar.list加味[0];
+            加味 = 菜單.加味[0].名稱;
             杯數 = 1;
             txt杯數.Text = $"{杯數}";
             chk環保杯.Checked = false;
@@ -227,7 +211,7 @@ namespace WindowsFormsApp1
         void listbox重整() 
         {
             listBox訂單.Items.Clear();
-            foreach (OrderLine 品項 in GlobalVar.list訂單集合)
+            foreach (OrderLine 品項 in 購物車.Items)
             {
                 listBox訂單.Items.Add(品項.顯示文字());
             }
@@ -237,8 +221,7 @@ namespace WindowsFormsApp1
         {
             if (單品品項 != "")
             {
-                listBox訂單.Items.Clear();
-                GlobalVar.list訂單集合.Add(new OrderLine
+                購物車.Add(new OrderLine
                 {
                     品名 = 單品品項,
                     is環保杯 = is環保杯,
@@ -251,11 +234,7 @@ namespace WindowsFormsApp1
                     加料 = 加料,
                     加味 = 加味,
                 });
-                listbox重整();
                 清除選擇內容();
-                btn結帳.Text = $"結帳(共{GlobalVar.結帳金額()}元)";
-                計算單品總價();
-                計算杯數();
                 MessageBox.Show("選擇品項已加入訂單");
             }
             else 
@@ -268,13 +247,8 @@ namespace WindowsFormsApp1
         {
             if (listBox訂單.SelectedIndex >= 0)
             {
-                int delIdx = listBox訂單.SelectedIndex;
-                GlobalVar.list訂單集合.RemoveAt(delIdx);
-                listbox重整();
+                購物車.RemoveAt(listBox訂單.SelectedIndex);
                 清除選擇內容();
-                btn結帳.Text = $"結帳(共{GlobalVar.結帳金額()}元)";
-                計算單品總價();
-                計算杯數();
             }
             else
             {
@@ -286,12 +260,8 @@ namespace WindowsFormsApp1
         {
             if (listBox訂單.Items.Count > 0)
             {
-                GlobalVar.list訂單集合.Clear();
+                購物車.Clear();
                 清除選擇內容();
-                listbox重整();
-                btn結帳.Text = $"結帳(共{GlobalVar.結帳金額()}元)";
-                計算單品總價();
-                計算杯數();
             }
             else
             {
@@ -301,15 +271,15 @@ namespace WindowsFormsApp1
 
         private void btn其他功能_Click(object sender, EventArgs e)
         {
-            set myset = new set();
+            set myset = new set(菜單);
             myset.ShowDialog();
         }
 
         private void btn結帳_Click(object sender, EventArgs e)
         {
-            if (GlobalVar.list訂單集合.Count > 0)
+            if (購物車.Count > 0)
             {
-                checkout mycheckout = new checkout();
+                checkout mycheckout = new checkout(購物車);
                 mycheckout.ShowDialog();
             }
             else 
@@ -336,8 +306,9 @@ namespace WindowsFormsApp1
             list品項按鈕集合2.ForEach(b => UITheme.SetProductSelected(b, false));
             list品項按鈕集合3.ForEach(b => UITheme.SetProductSelected(b, false));
             UITheme.SetProductSelected(btn, true);
-            單品品項 = GlobalVar.list商品名稱[(int)btn.Tag];
-            單價 = GlobalVar.list商品價格[(int)btn.Tag];
+            Product 品項 = (Product)btn.Tag;
+            單品品項 = 品項.名稱;
+            單價 = 品項.價格;
 
             計算單品總價();
         }
@@ -373,9 +344,9 @@ namespace WindowsFormsApp1
             {
                 計算單品總價();
             }
-            if (combo加料.SelectedIndex >= 0 && combo加料.SelectedIndex < GlobalVar.list加料.Count)
+            if (combo加料.SelectedIndex >= 0 && combo加料.SelectedIndex < 菜單.加料.Count)
             {
-                加料 = GlobalVar.list加料[combo加料.SelectedIndex];
+                加料 = 菜單.加料[combo加料.SelectedIndex].名稱;
             }
         }
 
@@ -385,9 +356,9 @@ namespace WindowsFormsApp1
             {
                 計算單品總價();
             }
-            if (combo加味.SelectedIndex >= 0 && combo加味.SelectedIndex < GlobalVar.list加味.Count)
+            if (combo加味.SelectedIndex >= 0 && combo加味.SelectedIndex < 菜單.加味.Count)
             {
-                加味 = GlobalVar.list加味[combo加味.SelectedIndex];
+                加味 = 菜單.加味[combo加味.SelectedIndex].名稱;
             }
         }
 
@@ -451,37 +422,21 @@ namespace WindowsFormsApp1
 
         private void chk手提袋_CheckedChanged(object sender, EventArgs e)
         {
-            if (chk手提袋.Checked == true)
-            {
-                GlobalVar.is袋子 = true;
-            }
-            else
-            {
-                GlobalVar.is袋子 = false;
-            }
-            btn結帳.Text = $"結帳(共{GlobalVar.結帳金額()}元)";   
-
+            購物車.要袋子 = chk手提袋.Checked;
         }
 
-        private void pos_Activated(object sender, EventArgs e)
-        {
-            chk手提袋.Checked = GlobalVar.is袋子; //與結帳畫面同步
-            listbox重整();
-            清除選擇內容();
-            btn結帳.Text = $"結帳(共{GlobalVar.結帳金額()}元)";
-            計算單品總價();
-            計算杯數();
-        }
 
         private void button4_Click(object sender, EventArgs e)
         {
-            if (GlobalVar.連線更新資料() == false || GlobalVar.list加料.Count == 0 || GlobalVar.list加味.Count == 0)
+            try
             {
-                MessageBox.Show("更新失敗, 請確認資料庫連線");
+                菜單.Reload(); //成功後由 Changed 事件更新按鈕
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"更新失敗, 請確認資料庫連線\n{ex.Message}");
                 return;
             }
-            品項更新();
-            清除選擇內容();
             MessageBox.Show("更新完成");
         }
     }

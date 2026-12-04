@@ -1,4 +1,4 @@
-// 自動測試: 以 WindowsFormsApp1.exe 為參考組件, 測試 GlobalVar 的計算邏輯及資料庫讀取
+// 自動測試: 以 WindowsFormsApp1.exe 為參考組件, 測試計價、購物車、品項及訂單的資料庫存取
 // 執行方式見 tests/run-tests.sh
 using System;
 using System.Collections.Generic;
@@ -33,19 +33,18 @@ static class Tests
 
         Console.WriteLine("計算單品總價");
         // (單價, 加料, 加味, 大杯, 環保杯, 杯數)
-        檢查("大杯 一般杯 不折扣", 80, GlobalVar.計算單品總價(30, 10, 0, true, false, 2));
-        檢查("大杯 環保杯 折 10 元", 20, GlobalVar.計算單品總價(30, 0, 0, true, true, 1));
-        檢查("小杯 一般杯 折 5 元", 25, GlobalVar.計算單品總價(30, 0, 0, false, false, 1));
-        檢查("小杯 環保杯 折 15 元", 15, GlobalVar.計算單品總價(30, 0, 0, false, true, 1));
-        檢查("加料加味都計入", 3 * (45 + 10 + 20 - 5), GlobalVar.計算單品總價(45, 10, 20, false, false, 3));
-        檢查("單杯價格最低 0 元", 0, GlobalVar.計算單品總價(10, 0, 0, false, true, 2));
+        檢查("大杯 一般杯 不折扣", 80, PricingRules.單品總價(30, 10, 0, true, false, 2));
+        檢查("大杯 環保杯 折 10 元", 20, PricingRules.單品總價(30, 0, 0, true, true, 1));
+        檢查("小杯 一般杯 折 5 元", 25, PricingRules.單品總價(30, 0, 0, false, false, 1));
+        檢查("小杯 環保杯 折 15 元", 15, PricingRules.單品總價(30, 0, 0, false, true, 1));
+        檢查("加料加味都計入", 3 * (45 + 10 + 20 - 5), PricingRules.單品總價(45, 10, 20, false, false, 3));
+        檢查("單杯價格最低 0 元", 0, PricingRules.單品總價(10, 0, 0, false, true, 2));
 
         Console.WriteLine("PricingRules");
         檢查("大杯一般杯不折扣", 0, PricingRules.單杯折扣(true, false));
         檢查("大杯環保杯折扣", 10, PricingRules.單杯折扣(true, true));
         檢查("小杯一般杯折扣", 5, PricingRules.單杯折扣(false, false));
         檢查("小杯環保杯折扣", 15, PricingRules.單杯折扣(false, true));
-        檢查("單品總價與舊 API 相同", GlobalVar.計算單品總價(45, 10, 20, true, true, 2), PricingRules.單品總價(45, 10, 20, true, true, 2));
         檢查("訂單總額 不要袋子", 105, PricingRules.訂單總額(new[] { 60, 45 }, false));
         檢查("訂單總額 要袋子", 105 + PricingRules.袋子費用, PricingRules.訂單總額(new[] { 60, 45 }, true));
         檢查("訂單總額 空訂單不收袋子錢", 0, PricingRules.訂單總額(new int[0], true));
@@ -75,39 +74,57 @@ static class Tests
         檢查("加料不是飲品", false, MenuCategory.加料.IsDrink());
         檢查("奶茶是飲品", true, MenuCategory.奶茶.IsDrink());
 
-        Console.WriteLine("結帳金額");
-        GlobalVar.list訂單集合.Clear();
-        GlobalVar.is袋子 = true;
-        檢查("沒有品項時不收袋子錢", 0, GlobalVar.結帳金額());
-        GlobalVar.list訂單集合.Add(訂單品項(60));
-        GlobalVar.list訂單集合.Add(訂單品項(45));
-        檢查("要袋子加 2 元", 107, GlobalVar.結帳金額());
-        GlobalVar.is袋子 = false;
-        檢查("不要袋子", 105, GlobalVar.結帳金額());
-        GlobalVar.list訂單集合.Clear();
+        Console.WriteLine("OrderCart");
+        OrderCart 購物車 = new OrderCart();
+        int 事件次數 = 0;
+        購物車.Changed += (o, e) => 事件次數 += 1;
+        購物車.要袋子 = true;
+        檢查("沒有品項時不收袋子錢", 0, 購物車.總額);
+        購物車.Add(訂單品項(60));
+        購物車.Add(訂單品項(45));
+        檢查("要袋子加 2 元", 107, 購物車.總額);
+        購物車.要袋子 = false;
+        檢查("不要袋子", 105, 購物車.總額);
+        購物車.要袋子 = false;
+        檢查("袋子設定沒變時不發事件", 4, 事件次數);
+        List<OrderLine> 複本 = 購物車.Snapshot();
+        購物車.RemoveAt(0);
+        檢查("刪除一筆", 45, 購物車.總額);
+        檢查("Snapshot 不受之後修改影響", 2, 複本.Count);
+        購物車.要袋子 = true;
+        購物車.Clear();
+        檢查("Clear 保留袋子設定", true, 購物車.要袋子);
+        購物車.Add(訂單品項(30));
+        購物車.Reset();
+        檢查("Reset 清空品項", 0, 購物車.Count);
+        檢查("Reset 預設不要袋子", false, 購物車.要袋子);
+        檢查("每次修改都發出 Changed", 9, 事件次數);
 
-        Console.WriteLine("連線更新資料 (Docker 資料庫)");
+        Console.WriteLine("MenuCatalog (Docker 資料庫)");
         string 連線字串 = Environment.GetEnvironmentVariable("TEASHOP_DB")
             ?? "Data Source=localhost,1433;Initial Catalog=myteashop;User ID=sa;Password=TeaShop_Dev123!;Encrypt=False";
-        GlobalVar.strDBConnectionString = 連線字串;
-        檢查("讀取成功", true, GlobalVar.連線更新資料());
-        檢查("茶類品項數", 資料筆數(連線字串, "teaitem"), 類別數(0));
-        檢查("奶茶類品項數", 資料筆數(連線字串, "milkteaitem"), 類別數(1));
-        檢查("無咖啡因品項數", 資料筆數(連線字串, "otherteaitem"), 類別數(2));
-        檢查("名稱與價格數量一致", GlobalVar.list商品名稱.Count, GlobalVar.list商品價格.Count);
-        檢查("加料數", 資料筆數(連線字串, "Add_item1"), GlobalVar.list加料.Count);
-        檢查("加味數", 資料筆數(連線字串, "Add_item2"), GlobalVar.list加味.Count);
-        檢查("加料第一筆為「不加」", "", GlobalVar.list加料[0]);
-        檢查("加料第一筆 0 元", 0, GlobalVar.list加料價格[0]);
-        檢查("加味第一筆為「不加」", "", GlobalVar.list加味[0]);
-        檢查("加味第一筆 0 元", 0, GlobalVar.list加味價格[0]);
-        for (int 類別 = 0; 類別 <= 2; 類別 += 1)
+        Db.ConnectionString = 連線字串;
+        MenuCatalog 菜單 = new MenuCatalog();
+        int 菜單事件 = 0;
+        菜單.Changed += (o, e) => 菜單事件 += 1;
+        菜單.Reload();
+        檢查("讀取後發出 Changed", 1, 菜單事件);
+        檢查("茶類品項數", 資料筆數(連線字串, "teaitem"), 菜單.飲品Of(MenuCategory.茶).Count);
+        檢查("奶茶類品項數", 資料筆數(連線字串, "milkteaitem"), 菜單.飲品Of(MenuCategory.奶茶).Count);
+        檢查("無咖啡因品項數", 資料筆數(連線字串, "otherteaitem"), 菜單.飲品Of(MenuCategory.無咖啡因).Count);
+        檢查("加料數", 資料筆數(連線字串, "Add_item1"), 菜單.加料.Count);
+        檢查("加味數", 資料筆數(連線字串, "Add_item2"), 菜單.加味.Count);
+        檢查("加料第一筆為「不加」", "", 菜單.加料[0].名稱);
+        檢查("加料第一筆 0 元", 0, 菜單.加料[0].價格);
+        檢查("加味第一筆為「不加」", "", 菜單.加味[0].名稱);
+        檢查("加味第一筆 0 元", 0, 菜單.加味[0].價格);
+        foreach (MenuCategory 類別 in new[] { MenuCategory.茶, MenuCategory.奶茶, MenuCategory.無咖啡因 })
         {
-            檢查($"類別 {類別} 不超過 {PricingRules.每頁品項數} 個按鈕", true, 類別數(類別) <= PricingRules.每頁品項數);
+            檢查($"{類別} 不超過 {PricingRules.每頁品項數} 個按鈕", true, 菜單.飲品Of(類別).Count <= PricingRules.每頁品項數);
         }
-        int 第一次數量 = GlobalVar.list商品名稱.Count;
-        GlobalVar.連線更新資料();
-        檢查("重複更新不會重複加入", 第一次數量, GlobalVar.list商品名稱.Count);
+        int 第一次數量 = 菜單.飲品.Count;
+        菜單.Reload();
+        檢查("重複更新不會重複加入", 第一次數量, 菜單.飲品.Count);
 
         Console.WriteLine("MenuRepository (Docker 資料庫)");
         測試MenuRepository(連線字串);
@@ -211,11 +228,6 @@ static class Tests
     static OrderLine 訂單品項(int 單品總價)
     {
         return new OrderLine { 品名 = "測試", is大杯 = true, 單價 = 單品總價, 杯數 = 1, 小計 = 單品總價, 甜度 = "無糖", 冰塊 = "少冰" };
-    }
-
-    static int 類別數(int 類別)
-    {
-        return GlobalVar.btnlistId.FindAll(x => x == 類別).Count;
     }
 
     static int 資料筆數(string 連線字串, string 資料表)
