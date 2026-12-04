@@ -1,0 +1,50 @@
+-- 資料庫測試: 用程式中實際使用的 SQL 檢查資料表結構
+-- 全部在交易中執行, 最後 ROLLBACK, 不會留下測試資料
+-- 任何檢查失敗會 THROW, sqlcmd -b 會回傳非 0 結束碼
+USE myteashop;
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+
+BEGIN TRAN;
+
+-- 結帳 (checkout.cs): 新增訂單並取得編號
+DECLARE @newid INT;
+insert into Orders values(3, 2, 1, 137, 1, GETDATE());
+SELECT @newid = CAST(SCOPE_IDENTITY() AS INT);
+IF @newid IS NULL THROW 50001, N'新增訂單後沒有取得訂單編號', 1;
+
+-- 結帳 (checkout.cs): 新增訂單明細 (11 個欄位, id 自動編號)
+insert into OrderDetail values(N'紅茶', 0, 1, 30, 2, 80, N'無糖', N'少冰', N'珍珠', N'', @newid);
+insert into OrderDetail values(N'奶茶', 1, 0, 45, 1, 55, N'半糖', N'去冰', N'', N'梅子', @newid);
+
+-- 每日營收 (Dailysales.cs)
+DECLARE @start DATETIME = CAST(CAST(GETDATE() AS DATE) AS DATETIME);
+DECLARE @cups INT, @total INT, @eco INT;
+SELECT @cups = SUM(cup), @total = SUM(pricefull), @eco = SUM(CASE WHEN ecocup = 1 THEN cup ELSE 0 END)
+FROM OrderDetail join Orders on Orders.OrderID = OrderDetail.OrderID
+where Daytime >= @start and DayTime < DATEADD(DAY, 1, @start) and Orders.OrderID = @newid;
+IF @cups <> 3 THROW 50002, N'每日營收杯數錯誤', 1;
+IF @total <> 135 THROW 50003, N'每日營收總額錯誤', 1;
+IF @eco <> 1 THROW 50004, N'環保杯數錯誤', 1;
+
+-- 品項管理 (itemset.cs): 新增品項並暫停販售
+insert into teaitem values(N'測試茶', 25, 1);
+IF NOT EXISTS (SELECT 1 FROM teaitem where for_sale = 1 AND pname = N'測試茶')
+    THROW 50005, N'新增品項失敗', 1;
+UPDATE teaitem SET for_sale = 0 WHERE pname = N'測試茶';
+IF EXISTS (SELECT 1 FROM teaitem where for_sale = 1 AND pname = N'測試茶')
+    THROW 50006, N'暫停販售後仍出現在販售清單', 1;
+
+-- 訂單查詢 (Order Inquiry.cs): 先刪訂單再刪明細, 不能有外鍵擋住
+DELETE FROM Orders WHERE OrderID = @newid;
+DELETE FROM OrderDetail WHERE OrderID = @newid;
+IF EXISTS (SELECT 1 FROM OrderDetail WHERE OrderID = @newid) THROW 50007, N'刪除訂單明細失敗', 1;
+
+-- 預設資料: 加料/加味第一筆必須是「不加」
+IF (SELECT TOP 1 pname FROM Add_item1 WHERE for_sale = 1 ORDER BY id) <> N''
+    THROW 50008, N'Add_item1 第一筆不是「不加」', 1;
+IF (SELECT TOP 1 pname FROM Add_item2 WHERE for_sale = 1 ORDER BY id) <> N''
+    THROW 50009, N'Add_item2 第一筆不是「不加」', 1;
+
+ROLLBACK;
+PRINT N'資料庫測試全部通過';
