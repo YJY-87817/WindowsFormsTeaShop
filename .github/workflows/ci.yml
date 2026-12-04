@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  # 用 Visual Studio 的 MSBuild 編譯, 確認 Windows 上可以正常建置
+  build-windows:
+    name: 編譯 (Windows / MSBuild)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - name: 編譯
+        run: msbuild WindowsFormsApp1.sln /p:Configuration=Release /m /nologo /verbosity:minimal
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WindowsFormsApp1
+          path: WindowsFormsApp1/bin/Release/
+
+  # 啟動 Docker 測試資料庫, 以 Mono 編譯並執行測試
+  test:
+    name: 測試 (Linux / Mono + Docker)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: 安裝 Mono
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends mono-devel mono-xbuild \
+            libmono-system-windows-forms4.0-cil libmono-system-data-linq4.0-cil
+      - name: 啟動資料庫
+        run: docker compose up -d --wait db
+      - name: 建立資料表及預設資料
+        run: docker compose run --rm db-init
+      - name: 執行測試
+        run: ./tests/run-tests.sh
+      - name: 資料庫記錄 (失敗時)
+        if: failure()
+        run: docker compose logs

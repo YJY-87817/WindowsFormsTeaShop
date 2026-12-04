@@ -1,0 +1,100 @@
+// 自動測試: 以 WindowsFormsApp1.exe 為參考組件, 測試 GlobalVar 的計算邏輯及資料庫讀取
+// 執行方式見 tests/run-tests.sh
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Data.SqlClient;
+using WindowsFormsApp1;
+
+static class Tests
+{
+    static int 通過 = 0;
+    static List<string> 失敗 = new List<string>();
+
+    static void 檢查(string 名稱, object 預期, object 實際)
+    {
+        if (Equals(預期, 實際))
+        {
+            通過 += 1;
+            Console.WriteLine($"  PASS  {名稱}");
+        }
+        else
+        {
+            失敗.Add(名稱);
+            Console.WriteLine($"  FAIL  {名稱}: 預期 {預期}, 實際 {實際}");
+        }
+    }
+
+    static int Main()
+    {
+        Console.OutputEncoding = new System.Text.UTF8Encoding(false);
+
+        Console.WriteLine("計算單品總價");
+        // (單價, 加料, 加味, 大杯, 環保杯, 杯數)
+        檢查("大杯 一般杯 不折扣", 80, GlobalVar.計算單品總價(30, 10, 0, true, false, 2));
+        檢查("大杯 環保杯 折 10 元", 20, GlobalVar.計算單品總價(30, 0, 0, true, true, 1));
+        檢查("小杯 一般杯 折 5 元", 25, GlobalVar.計算單品總價(30, 0, 0, false, false, 1));
+        檢查("小杯 環保杯 折 15 元", 15, GlobalVar.計算單品總價(30, 0, 0, false, true, 1));
+        檢查("加料加味都計入", 3 * (45 + 10 + 20 - 5), GlobalVar.計算單品總價(45, 10, 20, false, false, 3));
+        檢查("單杯價格最低 0 元", 0, GlobalVar.計算單品總價(10, 0, 0, false, true, 2));
+
+        Console.WriteLine("結帳金額");
+        GlobalVar.list訂單集合.Clear();
+        GlobalVar.is袋子 = true;
+        檢查("沒有品項時不收袋子錢", 0, GlobalVar.結帳金額());
+        GlobalVar.list訂單集合.Add(訂單品項(60));
+        GlobalVar.list訂單集合.Add(訂單品項(45));
+        檢查("要袋子加 2 元", 107, GlobalVar.結帳金額());
+        GlobalVar.is袋子 = false;
+        檢查("不要袋子", 105, GlobalVar.結帳金額());
+        GlobalVar.list訂單集合.Clear();
+
+        Console.WriteLine("連線更新資料 (Docker 資料庫)");
+        string 連線字串 = Environment.GetEnvironmentVariable("TEASHOP_DB")
+            ?? "Data Source=localhost,1433;Initial Catalog=myteashop;User ID=sa;Password=TeaShop_Dev123!;Encrypt=False";
+        GlobalVar.strDBConnectionString = 連線字串;
+        檢查("讀取成功", true, GlobalVar.連線更新資料());
+        檢查("茶類品項數", 資料筆數(連線字串, "teaitem"), 類別數(0));
+        檢查("奶茶類品項數", 資料筆數(連線字串, "milkteaitem"), 類別數(1));
+        檢查("無咖啡因品項數", 資料筆數(連線字串, "otherteaitem"), 類別數(2));
+        檢查("名稱與價格數量一致", GlobalVar.list商品名稱.Count, GlobalVar.list商品價格.Count);
+        檢查("加料數", 資料筆數(連線字串, "Add_item1"), GlobalVar.list加料.Count);
+        檢查("加味數", 資料筆數(連線字串, "Add_item2"), GlobalVar.list加味.Count);
+        檢查("加料第一筆為「不加」", "", GlobalVar.list加料[0]);
+        檢查("加料第一筆 0 元", 0, GlobalVar.list加料價格[0]);
+        檢查("加味第一筆為「不加」", "", GlobalVar.list加味[0]);
+        檢查("加味第一筆 0 元", 0, GlobalVar.list加味價格[0]);
+        for (int 類別 = 0; 類別 <= 2; 類別 += 1)
+        {
+            檢查($"類別 {類別} 不超過 12 個按鈕", true, 類別數(類別) <= 12);
+        }
+        int 第一次數量 = GlobalVar.list商品名稱.Count;
+        GlobalVar.連線更新資料();
+        檢查("重複更新不會重複加入", 第一次數量, GlobalVar.list商品名稱.Count);
+
+        Console.WriteLine();
+        Console.WriteLine($"通過 {通過} 項, 失敗 {失敗.Count} 項");
+        return 失敗.Count == 0 ? 0 : 1;
+    }
+
+    // 與 pos.cs 加入訂單時的欄位順序相同, [5] 為單品總價
+    static ArrayList 訂單品項(int 單品總價)
+    {
+        return new ArrayList { "測試", false, true, 單品總價, 1, 單品總價, "無糖", "少冰", "", "" };
+    }
+
+    static int 類別數(int 類別)
+    {
+        return GlobalVar.btnlistId.FindAll(x => x == 類別).Count;
+    }
+
+    static int 資料筆數(string 連線字串, string 資料表)
+    {
+        using (SqlConnection con = new SqlConnection(連線字串))
+        using (SqlCommand cmd = new SqlCommand($"SELECT COUNT(*) FROM {資料表} WHERE for_sale = 1", con))
+        {
+            con.Open();
+            return (int)cmd.ExecuteScalar();
+        }
+    }
+}
