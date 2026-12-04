@@ -35,49 +35,57 @@ namespace WindowsFormsApp1
             int SalesTotal = 0;
             int EcoCup = 0;
 
-            List<int> ListId = new List<int>();
             startdate = dtpSelect.Value.Date;
             enddate = startdate.AddDays(1);
-            SqlConnection con = new SqlConnection(GlobalVar.strDBConnectionString);
-            con.Open();
-            string strSQL = "SELECT * FROM OrderDetail join Orders on Orders.OrderID = OrderDetail.OrderID where Daytime >= @NewDateStart and DayTime < @NewDateEnd;";
-            SqlCommand cmd = new SqlCommand(strSQL, con);
-            cmd.Parameters.AddWithValue("@NewDateStart", startdate);
-            cmd.Parameters.AddWithValue("@NewDateEnd", enddate);
-            SqlDataReader reader = cmd.ExecuteReader();
-            if (reader.Read() == false)
+            try
             {
-                MessageBox.Show("查無當天販售資料");
-                reader.Close();
-                con.Close();
-                return;
-            }
-            while (reader.Read() == true)
-            {
-                foreach (var item in reader)
+                using (SqlConnection con = new SqlConnection(GlobalVar.strDBConnectionString))
                 {
-                    int cup = (int)reader["cup"];
-                    bool sizeC = (bool)reader["cupsize"];
-                    if (sizeC == true)
+                    con.Open();
+                    string strSQL = "SELECT * FROM OrderDetail join Orders on Orders.OrderID = OrderDetail.OrderID where Daytime >= @NewDateStart and DayTime < @NewDateEnd;";
+                    using (SqlCommand cmd = new SqlCommand(strSQL, con))
                     {
-                        LCup += cup;
+                        cmd.Parameters.AddWithValue("@NewDateStart", startdate);
+                        cmd.Parameters.AddWithValue("@NewDateEnd", enddate);
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (reader.HasRows == false)
+                            {
+                                textBox1.Text = "";
+                                MessageBox.Show("查無當天販售資料");
+                                return;
+                            }
+                            //每一筆明細都要計入
+                            while (reader.Read() == true)
+                            {
+                                int cup = (int)reader["cup"];
+                                bool sizeC = (bool)reader["cupsize"];
+                                if (sizeC == true)
+                                {
+                                    LCup += cup;
+                                }
+                                else
+                                {
+                                    SCup += cup;
+                                }
+                                int p = (int)reader["pricefull"];
+                                bool isEco = (bool)reader["ecocup"];
+                                if (isEco == true)
+                                {
+                                    EcoCup += cup;
+                                }
+                                Cup += cup;
+                                SalesTotal += p;
+                            }
+                        }
                     }
-                    else
-                    {
-                        SCup += cup;
-                    }
-                    int p = (int)reader["pricefull"];
-                    bool isEco = (bool)reader["ecocup"];
-                    if (isEco == true)
-                    {
-                        EcoCup += cup;
-                    }
-                    Cup += cup;
-                    SalesTotal += p;
                 }
             }
-            reader.Close();
-            con.Close();
+            catch (Exception ex)
+            {
+                MessageBox.Show("查詢失敗, " + ex.Message);
+                return;
+            }
 
             textBox1.Text = $"總共販賣{Cup}杯({LCup}大{SCup}小)-環保杯:{EcoCup}-總額{SalesTotal}元";
         }

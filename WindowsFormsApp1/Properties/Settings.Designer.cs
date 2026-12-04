@@ -26,7 +26,7 @@ namespace WindowsFormsApp1.Properties {
         [global::System.Configuration.ApplicationScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.SpecialSettingAttribute(global::System.Configuration.SpecialSetting.ConnectionString)]
-        [global::System.Configuration.DefaultSettingValueAttribute("Data Source=.;Initial Catalog=myteashop;Integrated Security=True;Encrypt=False")]
+        [global::System.Configuration.DefaultSettingValueAttribute("Data Source=localhost,1433;Initial Catalog=myteashop;User ID=sa;Password=TeaShop_Dev123!;Encrypt=False")]
         public string myteashopConnectionString {
             get {
                 return ((string)(this["myteashopConnectionString"]));

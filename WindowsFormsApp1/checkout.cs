@@ -42,6 +42,17 @@ namespace WindowsFormsApp1
         public checkout()
         {
             InitializeComponent();
+            FormClosed += checkout_FormClosed;
+        }
+
+        private void checkout_FormClosed(object sender, FormClosedEventArgs e)
+        {
+            //已結帳(含直接按 X 關閉)時清空訂單, 避免同一筆訂單被重複結帳
+            if (newId > 0)
+            {
+                GlobalVar.list訂單集合.Clear();
+                GlobalVar.is袋子 = false;
+            }
         }
 
         private void checkout_Load(object sender, EventArgs e)
@@ -129,7 +140,7 @@ namespace WindowsFormsApp1
         {
             if (newId > 0) 
             {
-                string str預設檔案輸出路徑 = @"C:\Users\iSpan\Desktop\Yen\專題\訂單";
+                string str預設檔案輸出路徑 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
                 string str檔名 = $"{datetimecheck.ToString("yyMMddHHmmss")}_{newId.ToString()}{"訂購單.txt"}";
                 string str完整路徑檔名 = str預設檔案輸出路徑 + @"\" + str檔名;
                 Console.WriteLine(str完整路徑檔名);
@@ -179,12 +190,12 @@ namespace WindowsFormsApp1
 
                 }
                 list訂單內容.Add($"共{Cup}杯{LC}大{SC}小");
-                if (GlobalVar.is袋子 == true)
+                if (isBag == true) //使用結帳時儲存的資料
                 {
                     list訂單內容.Add("(塑膠袋 2 元)");
                 }
                 list訂單內容.Add($"======================================");
-                list訂單內容.Add($"總共 {GlobalVar.結帳金額()} 元");
+                list訂單內容.Add($"總共 {checkprice} 元");
                 list訂單內容.Add($"======================================");
                 list訂單內容.Add($"============= << 謝謝光臨 >> ==============");
 
@@ -206,13 +217,15 @@ namespace WindowsFormsApp1
                 DialogResult result = MessageBox.Show("結帳後需到訂單管理才可修改訂單，確定送出?", "訂單確認",MessageBoxButtons.YesNo);
                 if (result == DialogResult.Yes)
                 {
-                    btn返回.Enabled = false;
-                    btnDelOne.Enabled = false;
-                    btnDelAll.Enabled = false;
                     計算杯數();
                     checkprice = GlobalVar.結帳金額();
                     datetimecheck = DateTime.Now;
                     isBag = GlobalVar.is袋子;
+
+                    //每次結帳前清空, 避免失敗重試時重複加入
+                    str品項.Clear(); is環保杯.Clear(); is大小杯.Clear(); int價格.Clear(); int杯數.Clear();
+                    int總價.Clear(); str甜度.Clear(); str冰塊.Clear(); strAdd_1.Clear(); strAdd_2.Clear();
+                    count品項 = 0;
 
                     foreach (ArrayList item in GlobalVar.list訂單集合)
                     {
@@ -231,53 +244,67 @@ namespace WindowsFormsApp1
 
                     try
                     {
-                        SqlConnection con = new SqlConnection(GlobalVar.strDBConnectionString);
-                        con.Open();
-                        string strSQL1 = "insert into Orders values(@NewNumcup, @NewLargeC, @SmallC, @NewPrice, @NewPbag, @NewDayTime);" 
-                                         + " SELECT CAST(SCOPE_IDENTITY() AS INT) AS 'newid'; ";
-                        SqlCommand cmd = new SqlCommand(strSQL1, con);
-                        cmd.Parameters.AddWithValue("@NewNumcup", Cup);
-                        cmd.Parameters.AddWithValue("@NewLargeC", LC);
-                        cmd.Parameters.AddWithValue("@SmallC", SC);
-                        cmd.Parameters.AddWithValue("@NewPrice", checkprice);
-                        cmd.Parameters.AddWithValue("@NewPbag", isBag);
-                        cmd.Parameters.AddWithValue("@NewDayTime", datetimecheck);
-                        SqlDataReader reader = cmd.ExecuteReader();
-
-                        while (reader.Read() == true)
-                        {
-                            newId = (int)reader["newid"];
-                        }
-                        reader.Close();
-                        con.Close();
-
-                        int test = 0;
-                        for (int i = 0; i < count品項; i += 1)
+                        int 新訂單編號 = 0;
+                        using (SqlConnection con = new SqlConnection(GlobalVar.strDBConnectionString))
                         {
                             con.Open();
-                            string strSQLInsert2 = "insert into OrderDetail values(@Newteaname, @IsEcocup, @Iscupsize, @NewPrice , @NewCup, @NewPricefull, @NewSuger , @NewIce, @NewAdd_1, @NewAdd_2, @NewOrderId) ;";
-                            SqlCommand cmd3 = new SqlCommand(strSQLInsert2, con);
-                            cmd3.Parameters.AddWithValue("@Newteaname", str品項[i]);
-                            cmd3.Parameters.AddWithValue("@IsEcocup", is環保杯[i]);
-                            cmd3.Parameters.AddWithValue("@Iscupsize", is大小杯[i]);
-                            cmd3.Parameters.AddWithValue("@NewPrice", int價格[i]);
-                            cmd3.Parameters.AddWithValue("@NewCup", int杯數[i]);
-                            cmd3.Parameters.AddWithValue("@NewPricefull", int總價[i]);
-                            cmd3.Parameters.AddWithValue("@NewSuger", str甜度[i]);
-                            cmd3.Parameters.AddWithValue("@NewIce", str冰塊[i]);
-                            cmd3.Parameters.AddWithValue("@NewAdd_1", strAdd_1[i]);
-                            cmd3.Parameters.AddWithValue("@NewAdd_2", strAdd_2[i]);
-                            cmd3.Parameters.AddWithValue("@NewOrderId", newId);
+                            //訂單與明細在同一個交易中寫入, 任一失敗全部復原
+                            using (SqlTransaction tran = con.BeginTransaction())
+                            {
+                                try
+                                {
+                                    string strSQL1 = "insert into Orders values(@NewNumcup, @NewLargeC, @SmallC, @NewPrice, @NewPbag, @NewDayTime);"
+                                                     + " SELECT CAST(SCOPE_IDENTITY() AS INT) AS 'newid'; ";
+                                    using (SqlCommand cmd = new SqlCommand(strSQL1, con, tran))
+                                    {
+                                        cmd.Parameters.AddWithValue("@NewNumcup", Cup);
+                                        cmd.Parameters.AddWithValue("@NewLargeC", LC);
+                                        cmd.Parameters.AddWithValue("@SmallC", SC);
+                                        cmd.Parameters.AddWithValue("@NewPrice", checkprice);
+                                        cmd.Parameters.AddWithValue("@NewPbag", isBag);
+                                        cmd.Parameters.AddWithValue("@NewDayTime", datetimecheck);
+                                        新訂單編號 = (int)cmd.ExecuteScalar();
+                                    }
 
-                            test += cmd3.ExecuteNonQuery();
-                            con.Close();
+                                    string strSQLInsert2 = "insert into OrderDetail values(@Newteaname, @IsEcocup, @Iscupsize, @NewPrice , @NewCup, @NewPricefull, @NewSuger , @NewIce, @NewAdd_1, @NewAdd_2, @NewOrderId) ;";
+                                    for (int i = 0; i < count品項; i += 1)
+                                    {
+                                        using (SqlCommand cmd3 = new SqlCommand(strSQLInsert2, con, tran))
+                                        {
+                                            cmd3.Parameters.AddWithValue("@Newteaname", str品項[i]);
+                                            cmd3.Parameters.AddWithValue("@IsEcocup", is環保杯[i]);
+                                            cmd3.Parameters.AddWithValue("@Iscupsize", is大小杯[i]);
+                                            cmd3.Parameters.AddWithValue("@NewPrice", int價格[i]);
+                                            cmd3.Parameters.AddWithValue("@NewCup", int杯數[i]);
+                                            cmd3.Parameters.AddWithValue("@NewPricefull", int總價[i]);
+                                            cmd3.Parameters.AddWithValue("@NewSuger", str甜度[i]);
+                                            cmd3.Parameters.AddWithValue("@NewIce", str冰塊[i]);
+                                            cmd3.Parameters.AddWithValue("@NewAdd_1", strAdd_1[i]);
+                                            cmd3.Parameters.AddWithValue("@NewAdd_2", strAdd_2[i]);
+                                            cmd3.Parameters.AddWithValue("@NewOrderId", 新訂單編號);
+                                            cmd3.ExecuteNonQuery();
+                                        }
+                                    }
+                                    tran.Commit();
+                                }
+                                catch
+                                {
+                                    tran.Rollback();
+                                    throw;
+                                }
+                            }
                         }
-                        MessageBox.Show($"完成結帳,訂單編號為{newId}");
+                        newId = 新訂單編號; //全部成功才設定訂單編號
+                        btn返回.Enabled = false;
+                        btnDelOne.Enabled = false;
+                        btnDelAll.Enabled = false;
+                        chk手提袋.Enabled = false; //已結帳, 不可再修改袋子
                         btn結帳.Enabled = false;
+                        MessageBox.Show($"完成結帳,訂單編號為{newId}");
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show(ex.Message);
+                        MessageBox.Show($"結帳失敗, 訂單未儲存, 可再試一次。原因:{ex.Message}");
                     }
                 }
             }
@@ -311,6 +338,7 @@ namespace WindowsFormsApp1
                     item.Clear();
                 }
                 GlobalVar.list訂單集合.Clear();
+                GlobalVar.is袋子 = false; //下一筆訂單預設不要袋子
                 listBox訂單.Items.Clear();
                 txt總額.Text = GlobalVar.結帳金額().ToString();
                 Close();

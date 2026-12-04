@@ -155,28 +155,10 @@ namespace WindowsFormsApp1
                 txt單品總價.Text = $"0";
                 return;
             }
-            if (is大小杯 == true)
-            {
-                if (is環保杯 == true)
-                {
-                    單品總價 = (單價 + GlobalVar.list加料價格[combo加料.SelectedIndex] + GlobalVar.list加味價格[combo加味.SelectedIndex] - 10) * 杯數;
-                }
-                else
-                {
-                    單品總價 = (單價 + GlobalVar.list加料價格[combo加料.SelectedIndex] + GlobalVar.list加味價格[combo加味.SelectedIndex]) * 杯數;
-                }
-            }
-            else
-            {
-                if (is環保杯 == true)
-                {
-                    單品總價 = (單價 + GlobalVar.list加料價格[combo加料.SelectedIndex] + GlobalVar.list加味價格[combo加味.SelectedIndex] - 15) * 杯數;
-                }
-                else
-                {
-                    單品總價 = (單價 + GlobalVar.list加料價格[combo加料.SelectedIndex] + GlobalVar.list加味價格[combo加味.SelectedIndex] - 5) * 杯數;
-                }
-            }
+            單品總價 = GlobalVar.計算單品總價(單價,
+                GlobalVar.list加料價格[combo加料.SelectedIndex],
+                GlobalVar.list加味價格[combo加味.SelectedIndex],
+                is大小杯, is環保杯, 杯數);
             txt單品總價.Text = $"{單品總價}";
         }
 
@@ -475,7 +457,10 @@ namespace WindowsFormsApp1
             {
                 計算單品總價();
             }
-            加料 = GlobalVar.list加料[combo加料.SelectedIndex];
+            if (combo加料.SelectedIndex >= 0 && combo加料.SelectedIndex < GlobalVar.list加料.Count)
+            {
+                加料 = GlobalVar.list加料[combo加料.SelectedIndex];
+            }
         }
 
         private void combo加味_SelectedIndexChanged(object sender, EventArgs e)
@@ -484,7 +469,10 @@ namespace WindowsFormsApp1
             {
                 計算單品總價();
             }
-            加味 = GlobalVar.list加味[combo加味.SelectedIndex];
+            if (combo加味.SelectedIndex >= 0 && combo加味.SelectedIndex < GlobalVar.list加味.Count)
+            {
+                加味 = GlobalVar.list加味[combo加味.SelectedIndex];
+            }
         }
 
         private void chk環保杯_CheckedChanged(object sender, EventArgs e)

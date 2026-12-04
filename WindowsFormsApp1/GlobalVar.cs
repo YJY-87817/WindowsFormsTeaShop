@@ -36,84 +36,90 @@ namespace WindowsFormsApp1
             return 結帳金額;
         }
 
-        public static void 連線更新資料()
+        /// <summary>
+        /// 計算單品總價(折扣後單杯價格最低為 0 元)
+        /// </summary>
+        public static int 計算單品總價(int 單價, int 加料價格, int 加味價格, bool is大杯, bool is環保杯, int 杯數)
         {
+            int 折扣 = 0;
+            if (is大杯 == true)
+            {
+                if (is環保杯 == true) { 折扣 = 10; }
+            }
+            else
+            {
+                折扣 = (is環保杯 == true) ? 15 : 5;
+            }
+            int 單杯價格 = Math.Max(單價 + 加料價格 + 加味價格 - 折扣, 0);
+            return 單杯價格 * 杯數;
+        }
+
+        /// <summary>
+        /// 從資料庫重新讀取品項資料, 成功回傳 true
+        /// </summary>
+        public static bool 連線更新資料()
+        {
+            //先讀到暫存清單, 全部成功才取代, 失敗時保留原本資料
+            List<int> newId = new List<int>();
+            List<string> new商品名稱 = new List<string>();
+            List<int> new商品價格 = new List<int>();
+            List<string> new加料 = new List<string>();
+            List<int> new加料價格 = new List<int>();
+            List<string> new加味 = new List<string>();
+            List<int> new加味價格 = new List<int>();
             try
             {
-                btnlistId.Clear();
-                list商品價格.Clear();
-                list商品名稱.Clear();
-                list加料.Clear();
-                list加料價格.Clear();
-                list加味.Clear();
-                list加味價格.Clear();
-                SqlConnection con = new SqlConnection(GlobalVar.strDBConnectionString);
-                con.Open();
-                string strSQL1 = "SELECT * FROM teaitem where for_sale = 1";
-                SqlCommand cmd1 = new SqlCommand(strSQL1, con);
-                SqlDataReader reader1 = cmd1.ExecuteReader();
-                int count = 0;
-                while (reader1.Read() == true)
+                using (SqlConnection con = new SqlConnection(GlobalVar.strDBConnectionString))
                 {
-                    GlobalVar.btnlistId.Add(0);
-                    GlobalVar.list商品名稱.Add((string)reader1["pname"]);
-                    GlobalVar.list商品價格.Add((int)reader1["price"]);
-                    count += 1;
+                    con.Open();
+                    讀取品項(con, "SELECT * FROM teaitem where for_sale = 1", 0, newId, new商品名稱, new商品價格);
+                    讀取品項(con, "SELECT * FROM milkteaitem where for_sale = 1", 1, newId, new商品名稱, new商品價格);
+                    讀取品項(con, "SELECT * FROM otherteaitem where for_sale = 1", 2, newId, new商品名稱, new商品價格);
+                    讀取加購(con, "SELECT * FROM Add_item1 where for_sale = 1", new加料, new加料價格);
+                    讀取加購(con, "SELECT * FROM Add_item2 where for_sale = 1", new加味, new加味價格);
                 }
-                reader1.Close();
-
-                string strSQL2 = "SELECT * FROM milkteaitem where for_sale = 1";
-                SqlCommand cmd2 = new SqlCommand(strSQL2, con);
-                SqlDataReader reader2 = cmd2.ExecuteReader();
-                while (reader2.Read() == true)
-                {
-                    GlobalVar.btnlistId.Add(1);
-                    GlobalVar.list商品名稱.Add((string)reader2["pname"]);
-                    GlobalVar.list商品價格.Add((int)reader2["price"]);
-                    count += 1;
-                }
-                reader2.Close();
-
-                string strSQL3 = "SELECT * FROM otherteaitem where for_sale = 1";
-                SqlCommand cmd3 = new SqlCommand(strSQL3, con);
-                SqlDataReader reader3 = cmd3.ExecuteReader();
-                while (reader3.Read() == true)
-                {
-                    GlobalVar.btnlistId.Add(2);
-                    GlobalVar.list商品名稱.Add((string)reader3["pname"]);
-                    GlobalVar.list商品價格.Add((int)reader3["price"]);
-                    count += 1;
-                }
-                reader3.Close();
-
-                string strSQL4 = "SELECT * FROM Add_item1 where for_sale = 1";
-                SqlCommand cmd4 = new SqlCommand(strSQL4, con);
-                SqlDataReader reader4 = cmd4.ExecuteReader();
-                while (reader4.Read() == true)
-                {
-                    GlobalVar.list加料.Add((string)reader4["pname"]);
-                    GlobalVar.list加料價格.Add((int)reader4["price"]);
-                    count += 1;
-                }
-                reader4.Close();
-
-                string strSQL5 = "SELECT * FROM Add_item2 where for_sale = 1";
-                SqlCommand cmd5 = new SqlCommand(strSQL5, con);
-                SqlDataReader reader5 = cmd5.ExecuteReader();
-                while (reader5.Read() == true)
-                {
-                    GlobalVar.list加味.Add((string)reader5["pname"]);
-                    GlobalVar.list加味價格.Add((int)reader5["price"]);
-                    count += 1;
-                }
-                reader5.Close();
-
-                con.Close();
-                Console.WriteLine($"共有{count}筆");
             }
             catch (Exception ex)
             {
                 MessageBox.Show(ex.Message);
+                return false;
+            }
+
+            btnlistId.Clear(); btnlistId.AddRange(newId);
+            list商品名稱.Clear(); list商品名稱.AddRange(new商品名稱);
+            list商品價格.Clear(); list商品價格.AddRange(new商品價格);
+            list加料.Clear(); list加料.AddRange(new加料);
+            list加料價格.Clear(); list加料價格.AddRange(new加料價格);
+            list加味.Clear(); list加味.AddRange(new加味);
+            list加味價格.Clear(); list加味價格.AddRange(new加味價格);
+            Console.WriteLine($"共有{newId.Count + new加料.Count + new加味.Count}筆");
+            return true;
+        }
+
+        static void 讀取品項(SqlConnection con, string strSQL, int 頁籤, List<int> listId, List<string> list名稱, List<int> list價格)
+        {
+            using (SqlCommand cmd = new SqlCommand(strSQL, con))
+            using (SqlDataReader reader = cmd.ExecuteReader())
+            {
+                while (reader.Read() == true)
+                {
+                    listId.Add(頁籤);
+                    list名稱.Add((string)reader["pname"]);
+                    list價格.Add((int)reader["price"]);
+                }
+            }
+        }
+
+        static void 讀取加購(SqlConnection con, string strSQL, List<string> list名稱, List<int> list價格)
+        {
+            using (SqlCommand cmd = new SqlCommand(strSQL, con))
+            using (SqlDataReader reader = cmd.ExecuteReader())
+            {
+                while (reader.Read() == true)
+                {
+                    list名稱.Add((string)reader["pname"]);
+                    list價格.Add((int)reader["price"]);
+                }
             }
         }
         
