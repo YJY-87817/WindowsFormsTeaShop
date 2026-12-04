@@ -9,6 +9,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using WindowsFormsApp1.Data;
+using WindowsFormsApp1.Models;
 
 namespace WindowsFormsApp1
 {
@@ -22,57 +24,10 @@ namespace WindowsFormsApp1
 
         private void btnSelect_Click(object sender, EventArgs e)
         {
-            int Cup = 0;
-            int LCup = 0;
-            int SCup = 0;
-            int SalesTotal = 0;
-            int EcoCup = 0;
-
-            DateTime startdate = dtpSelect.Value.Date;
-            DateTime enddate = startdate.AddDays(1);
+            DailySummary 統計;
             try
             {
-                using (SqlConnection con = new SqlConnection(GlobalVar.strDBConnectionString))
-                {
-                    con.Open();
-                    string strSQL = "SELECT * FROM OrderDetail join Orders on Orders.OrderID = OrderDetail.OrderID where Daytime >= @NewDateStart and DayTime < @NewDateEnd;";
-                    using (SqlCommand cmd = new SqlCommand(strSQL, con))
-                    {
-                        cmd.Parameters.AddWithValue("@NewDateStart", startdate);
-                        cmd.Parameters.AddWithValue("@NewDateEnd", enddate);
-                        using (SqlDataReader reader = cmd.ExecuteReader())
-                        {
-                            if (reader.HasRows == false)
-                            {
-                                textBox1.Text = "";
-                                MessageBox.Show("查無當天販售資料");
-                                return;
-                            }
-                            //每一筆明細都要計入
-                            while (reader.Read() == true)
-                            {
-                                int cup = (int)reader["cup"];
-                                bool sizeC = (bool)reader["cupsize"];
-                                if (sizeC == true)
-                                {
-                                    LCup += cup;
-                                }
-                                else
-                                {
-                                    SCup += cup;
-                                }
-                                int p = (int)reader["pricefull"];
-                                bool isEco = (bool)reader["ecocup"];
-                                if (isEco == true)
-                                {
-                                    EcoCup += cup;
-                                }
-                                Cup += cup;
-                                SalesTotal += p;
-                            }
-                        }
-                    }
-                }
+                統計 = OrderRepository.GetDailySummary(dtpSelect.Value.Date);
             }
             catch (Exception ex)
             {
@@ -80,7 +35,13 @@ namespace WindowsFormsApp1
                 return;
             }
 
-            textBox1.Text = $"總共販賣{Cup}杯({LCup}大{SCup}小)-環保杯:{EcoCup}-總額{SalesTotal}元";
+            if (統計.明細筆數 == 0)
+            {
+                textBox1.Text = "";
+                MessageBox.Show("查無當天販售資料");
+                return;
+            }
+            textBox1.Text = $"總共販賣{統計.總杯數}杯({統計.大杯}大{統計.小杯}小)-環保杯:{統計.環保杯}-總額{統計.總額}元";
         }
 
         private void btn輸出_Click(object sender, EventArgs e)

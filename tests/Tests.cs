@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Data.SqlClient;
 using WindowsFormsApp1;
+using WindowsFormsApp1.Data;
 using WindowsFormsApp1.Models;
 using WindowsFormsApp1.Services;
 
@@ -108,9 +109,103 @@ static class Tests
         GlobalVar.連線更新資料();
         檢查("重複更新不會重複加入", 第一次數量, GlobalVar.list商品名稱.Count);
 
+        Console.WriteLine("MenuRepository (Docker 資料庫)");
+        測試MenuRepository(連線字串);
+
+        Console.WriteLine("OrderRepository (Docker 資料庫)");
+        測試OrderRepository();
+
         Console.WriteLine();
         Console.WriteLine($"通過 {通過} 項, 失敗 {失敗.Count} 項");
         return 失敗.Count == 0 ? 0 : 1;
+    }
+
+    static void 測試MenuRepository(string 連線字串)
+    {
+        foreach (MenuCategory 類別 in Enum.GetValues(typeof(MenuCategory)))
+        {
+            檢查($"{類別} 販售中筆數", 資料筆數(連線字串, 類別.TableName()), MenuRepository.GetAll(類別, true).Count);
+        }
+        檢查("加料依 id 排序, 第一筆為「不加」", "", MenuRepository.GetAll(MenuCategory.加料)[0].名稱);
+
+        int id = MenuRepository.Add(MenuCategory.茶, "測試茶_repo", 25);
+        try
+        {
+            Product 新品項 = MenuRepository.GetAll(MenuCategory.茶).Find(x => x.Id == id);
+            檢查("新增品項", "測試茶_repo 25元 販售中", 新品項 == null ? null : $"{新品項.名稱} {新品項.價格}元 {(新品項.販售中 ? "販售中" : "停售")}");
+            檢查("暫停販售", true, MenuRepository.SetForSale(MenuCategory.茶, id, false));
+            檢查("暫停後不在販售清單", false, MenuRepository.GetAll(MenuCategory.茶, true).Exists(x => x.Id == id));
+            檢查("恢復販售", true, MenuRepository.SetForSale(MenuCategory.茶, id, true));
+            檢查("恢復後在販售清單", true, MenuRepository.GetAll(MenuCategory.茶, true).Exists(x => x.Id == id));
+        }
+        finally
+        {
+            檢查("刪除品項", true, MenuRepository.Delete(MenuCategory.茶, id));
+        }
+        檢查("刪除不存在的品項回傳 false", false, MenuRepository.Delete(MenuCategory.茶, id));
+        檢查("修改不存在的品項回傳 false", false, MenuRepository.SetForSale(MenuCategory.茶, id, true));
+    }
+
+    static void 測試OrderRepository()
+    {
+        //用很久以前的日期, 不影響其他資料的每日統計
+        DateTime 日期 = new DateTime(2001, 2, 3, 10, 0, 0);
+        OrderLine 紅茶 = OrderLine.Create("紅茶", 30, true, false, 2, "無糖", "少冰", "珍珠", 10, "", 0);  // 80
+        OrderLine 奶茶 = OrderLine.Create("奶茶", 45, false, true, 1, "半糖", "去冰", "", 0, "梅子", 20); // 50
+        int orderId = OrderRepository.Save(new List<OrderLine> { 紅茶, 奶茶 }, true, 日期);
+        try
+        {
+            Order order = OrderRepository.Find(orderId);
+            檢查("儲存後可查詢", true, order != null);
+            檢查("訂單總額 (含袋子)", 80 + 50 + 2, order.總額);
+            檢查("訂單杯數", "3杯 2大 1小", $"{order.總杯數}杯 {order.大杯}大 {order.小杯}小");
+            檢查("要袋子", true, order.is袋子);
+            檢查("訂單時間", 日期, order.時間);
+            檢查("明細筆數", 2, order.品項.Count);
+            檢查("明細內容", 奶茶.顯示文字(), order.品項[1].顯示文字());
+            檢查("明細有 DetailId", true, order.品項[0].DetailId > 0);
+
+            DailySummary 統計 = OrderRepository.GetDailySummary(日期.Date);
+            檢查("每日統計 杯數", 3, 統計.總杯數);
+            檢查("每日統計 大小杯", "2大 1小", $"{統計.大杯}大 {統計.小杯}小");
+            檢查("每日統計 環保杯", 1, 統計.環保杯);
+            檢查("每日統計 總額 (不含袋子)", 130, 統計.總額);
+            檢查("隔天沒有資料", 0, OrderRepository.GetDailySummary(日期.Date.AddDays(1)).明細筆數);
+
+            OrderRepository.AddLine(orderId, OrderLine.Create("綠茶", 30, false, false, 1, "微糖", "正常冰", "", 0, "", 0)); // 25
+            order = OrderRepository.Find(orderId);
+            檢查("加入品項後重算總額", 80 + 50 + 25 + 2, order.總額);
+            檢查("加入品項後重算杯數", 4, order.總杯數);
+
+            bool 訂單已刪除;
+            檢查("刪除一個品項", true, OrderRepository.RemoveLine(orderId, order.品項[0].DetailId, out 訂單已刪除));
+            檢查("還有品項時不刪訂單", false, 訂單已刪除);
+            order = OrderRepository.Find(orderId);
+            檢查("刪除品項後重算總額", 50 + 25 + 2, order.總額);
+            檢查("刪除品項後重算杯數", "2杯 0大 2小", $"{order.總杯數}杯 {order.大杯}大 {order.小杯}小");
+            檢查("刪除不屬於此訂單的品項回傳 false", false, OrderRepository.RemoveLine(orderId + 100000, order.品項[0].DetailId, out 訂單已刪除));
+
+            OrderRepository.RemoveLine(orderId, order.品項[0].DetailId, out 訂單已刪除);
+            OrderRepository.RemoveLine(orderId, order.品項[1].DetailId, out 訂單已刪除);
+            檢查("刪除最後一個品項時一併刪除訂單", true, 訂單已刪除);
+            檢查("訂單已不存在", true, OrderRepository.Find(orderId) == null);
+        }
+        finally
+        {
+            OrderRepository.Delete(orderId);
+        }
+
+        int 第二筆 = OrderRepository.Save(new List<OrderLine> { 紅茶 }, false, 日期);
+        檢查("不要袋子總額", 80, OrderRepository.Find(第二筆).總額);
+        檢查("刪除整筆訂單", true, OrderRepository.Delete(第二筆));
+        檢查("刪除後查無訂單", true, OrderRepository.Find(第二筆) == null);
+        檢查("刪除不存在的訂單回傳 false", false, OrderRepository.Delete(第二筆));
+        檢查("刪除後每日統計歸零", 0, OrderRepository.GetDailySummary(日期.Date).明細筆數);
+
+        bool 空訂單失敗 = false;
+        try { OrderRepository.Save(new List<OrderLine>(), false, 日期); }
+        catch (ArgumentException) { 空訂單失敗 = true; }
+        檢查("不能儲存空訂單", true, 空訂單失敗);
     }
 
     static OrderLine 訂單品項(int 單品總價)

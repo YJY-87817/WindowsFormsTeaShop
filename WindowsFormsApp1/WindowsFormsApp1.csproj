@@ -35,7 +35,6 @@
   <ItemGroup>
     <Reference Include="System" />
     <Reference Include="System.Core" />
-    <Reference Include="System.Data.Linq" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -59,11 +58,6 @@
     <Compile Include="itemset.Designer.cs">
       <DependentUpon>itemset.cs</DependentUpon>
     </Compile>
-    <Compile Include="myteashop.designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>myteashop.dbml</DependentUpon>
-    </Compile>
     <Compile Include="Order Inquiry.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -82,10 +76,15 @@
     <Compile Include="checkout.Designer.cs">
       <DependentUpon>checkout.cs</DependentUpon>
     </Compile>
+    <Compile Include="Data\Db.cs" />
+    <Compile Include="Data\MenuRepository.cs" />
+    <Compile Include="Data\OrderRepository.cs" />
     <Compile Include="GlobalVar.cs" />
     <Compile Include="Models\CupCount.cs" />
+    <Compile Include="Models\DailySummary.cs" />
     <Compile Include="Models\MenuCategory.cs" />
-    <Compile Include="Models\MenuItem.cs" />
+    <Compile Include="Models\Product.cs" />
+    <Compile Include="Models\Order.cs" />
     <Compile Include="Models\OrderLine.cs" />
     <Compile Include="Services\PricingRules.cs" />
     <Compile Include="UITheme.cs" />
@@ -112,9 +111,6 @@
     <EmbeddedResource Include="set.resx">
       <DependentUpon>set.cs</DependentUpon>
     </EmbeddedResource>
-    <None Include="myteashop.dbml.layout">
-      <DependentUpon>myteashop.dbml</DependentUpon>
-    </None>
     <EmbeddedResource Include="pos.resx">
       <DependentUpon>pos.cs</DependentUpon>
     </EmbeddedResource>
@@ -127,11 +123,6 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
-    <None Include="myteashop.dbml">
-      <Generator>MSLinqToSQLGenerator</Generator>
-      <LastGenOutput>myteashop.designer.cs</LastGenOutput>
-      <SubType>Designer</SubType>
-    </None>
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>

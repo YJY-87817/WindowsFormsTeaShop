@@ -9,6 +9,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using WindowsFormsApp1.Data;
 using WindowsFormsApp1.Models;
 using System.IO;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.ProgressBar;
@@ -172,62 +173,10 @@ namespace WindowsFormsApp1
                     checkprice = GlobalVar.結帳金額();
                     datetimecheck = DateTime.Now;
                     isBag = GlobalVar.is袋子;
-                    //複製一份, 避免寫入時清單被修改
-                    List<OrderLine> 結帳品項 = new List<OrderLine>(GlobalVar.list訂單集合);
-
                     try
                     {
-                        int 新訂單編號 = 0;
-                        using (SqlConnection con = new SqlConnection(GlobalVar.strDBConnectionString))
-                        {
-                            con.Open();
-                            //訂單與明細在同一個交易中寫入, 任一失敗全部復原
-                            using (SqlTransaction tran = con.BeginTransaction())
-                            {
-                                try
-                                {
-                                    string strSQL1 = "insert into Orders values(@NewNumcup, @NewLargeC, @SmallC, @NewPrice, @NewPbag, @NewDayTime);"
-                                                     + " SELECT CAST(SCOPE_IDENTITY() AS INT) AS 'newid'; ";
-                                    using (SqlCommand cmd = new SqlCommand(strSQL1, con, tran))
-                                    {
-                                        cmd.Parameters.AddWithValue("@NewNumcup", Cup);
-                                        cmd.Parameters.AddWithValue("@NewLargeC", LC);
-                                        cmd.Parameters.AddWithValue("@SmallC", SC);
-                                        cmd.Parameters.AddWithValue("@NewPrice", checkprice);
-                                        cmd.Parameters.AddWithValue("@NewPbag", isBag);
-                                        cmd.Parameters.AddWithValue("@NewDayTime", datetimecheck);
-                                        新訂單編號 = (int)cmd.ExecuteScalar();
-                                    }
-
-                                    string strSQLInsert2 = "insert into OrderDetail values(@Newteaname, @IsEcocup, @Iscupsize, @NewPrice , @NewCup, @NewPricefull, @NewSuger , @NewIce, @NewAdd_1, @NewAdd_2, @NewOrderId) ;";
-                                    foreach (OrderLine line in 結帳品項)
-                                    {
-                                        using (SqlCommand cmd3 = new SqlCommand(strSQLInsert2, con, tran))
-                                        {
-                                            cmd3.Parameters.AddWithValue("@Newteaname", line.品名);
-                                            cmd3.Parameters.AddWithValue("@IsEcocup", line.is環保杯);
-                                            cmd3.Parameters.AddWithValue("@Iscupsize", line.is大杯);
-                                            cmd3.Parameters.AddWithValue("@NewPrice", line.單價);
-                                            cmd3.Parameters.AddWithValue("@NewCup", line.杯數);
-                                            cmd3.Parameters.AddWithValue("@NewPricefull", line.小計);
-                                            cmd3.Parameters.AddWithValue("@NewSuger", line.甜度);
-                                            cmd3.Parameters.AddWithValue("@NewIce", line.冰塊);
-                                            cmd3.Parameters.AddWithValue("@NewAdd_1", line.加料);
-                                            cmd3.Parameters.AddWithValue("@NewAdd_2", line.加味);
-                                            cmd3.Parameters.AddWithValue("@NewOrderId", 新訂單編號);
-                                            cmd3.ExecuteNonQuery();
-                                        }
-                                    }
-                                    tran.Commit();
-                                }
-                                catch
-                                {
-                                    tran.Rollback();
-                                    throw;
-                                }
-                            }
-                        }
-                        newId = 新訂單編號; //全部成功才設定訂單編號
+                        //訂單與明細在同一個交易中寫入, 任一失敗全部復原
+                        newId = OrderRepository.Save(GlobalVar.list訂單集合, isBag, datetimecheck); //全部成功才設定訂單編號
                         btn返回.Enabled = false;
                         btnDelOne.Enabled = false;
                         btnDelAll.Enabled = false;

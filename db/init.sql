@@ -1,5 +1,5 @@
 -- myteashop 測試資料庫初始化
--- 欄位順序需與程式中 "insert into ... values(...)" 一致
+-- 程式中的 INSERT 皆有寫出欄位名稱, 不依賴欄位順序
 
 IF DB_ID(N'myteashop') IS NULL
     CREATE DATABASE myteashop;

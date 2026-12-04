@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using WindowsFormsApp1.Data;
 using WindowsFormsApp1.Models;
 using WindowsFormsApp1.Services;
 
@@ -12,7 +13,12 @@ namespace WindowsFormsApp1
 {
     public class GlobalVar
     {
-        public static string strDBConnectionString = "";
+        /// <summary>資料庫連線字串 (實際存在 Data.Db.ConnectionString)</summary>
+        public static string strDBConnectionString
+        {
+            get { return Db.ConnectionString; }
+            set { Db.ConnectionString = value; }
+        }
         public static List<OrderLine> list訂單集合 = new List<OrderLine>();
         public static List<OrderLine> list查詢訂單集合 = new List<OrderLine>();
         public static bool is查詢袋子 = false;
@@ -53,14 +59,13 @@ namespace WindowsFormsApp1
             List<int> new加味價格 = new List<int>();
             try
             {
-                using (SqlConnection con = new SqlConnection(GlobalVar.strDBConnectionString))
+                using (SqlConnection con = Db.Open())
                 {
-                    con.Open();
-                    讀取品項(con, "SELECT * FROM teaitem where for_sale = 1", 0, newId, new商品名稱, new商品價格);
-                    讀取品項(con, "SELECT * FROM milkteaitem where for_sale = 1", 1, newId, new商品名稱, new商品價格);
-                    讀取品項(con, "SELECT * FROM otherteaitem where for_sale = 1", 2, newId, new商品名稱, new商品價格);
-                    讀取加購(con, "SELECT * FROM Add_item1 where for_sale = 1", new加料, new加料價格);
-                    讀取加購(con, "SELECT * FROM Add_item2 where for_sale = 1", new加味, new加味價格);
+                    讀取品項(con, MenuCategory.茶, newId, new商品名稱, new商品價格);
+                    讀取品項(con, MenuCategory.奶茶, newId, new商品名稱, new商品價格);
+                    讀取品項(con, MenuCategory.無咖啡因, newId, new商品名稱, new商品價格);
+                    讀取加購(con, MenuCategory.加料, new加料, new加料價格);
+                    讀取加購(con, MenuCategory.加味, new加味, new加味價格);
                 }
             }
             catch (Exception ex)
@@ -80,32 +85,23 @@ namespace WindowsFormsApp1
             return true;
         }
 
-        static void 讀取品項(SqlConnection con, string strSQL, int 頁籤, List<int> listId, List<string> list名稱, List<int> list價格)
+        static void 讀取品項(SqlConnection con, MenuCategory 類別, List<int> listId, List<string> list名稱, List<int> list價格)
         {
-            using (SqlCommand cmd = new SqlCommand(strSQL, con))
-            using (SqlDataReader reader = cmd.ExecuteReader())
+            foreach (Product item in MenuRepository.GetAll(con, 類別, true))
             {
-                while (reader.Read() == true)
-                {
-                    listId.Add(頁籤);
-                    list名稱.Add((string)reader["pname"]);
-                    list價格.Add((int)reader["price"]);
-                }
+                listId.Add((int)類別);
+                list名稱.Add(item.名稱);
+                list價格.Add(item.價格);
             }
         }
 
-        static void 讀取加購(SqlConnection con, string strSQL, List<string> list名稱, List<int> list價格)
+        static void 讀取加購(SqlConnection con, MenuCategory 類別, List<string> list名稱, List<int> list價格)
         {
-            using (SqlCommand cmd = new SqlCommand(strSQL, con))
-            using (SqlDataReader reader = cmd.ExecuteReader())
+            foreach (Product item in MenuRepository.GetAll(con, 類別, true))
             {
-                while (reader.Read() == true)
-                {
-                    list名稱.Add((string)reader["pname"]);
-                    list價格.Add((int)reader["price"]);
-                }
+                list名稱.Add(item.名稱);
+                list價格.Add(item.價格);
             }
         }
-        
     }
 }

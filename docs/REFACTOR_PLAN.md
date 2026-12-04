@@ -37,7 +37,7 @@
 ```
 WindowsFormsApp1/
 ├─ Models/          純資料類別（無 UI、無 DB）
-│   ├─ MenuItem.cs        品項：Id, 名稱, 價格, 類別, 是否販售
+│   ├─ Product.cs        品項：Id, 名稱, 價格, 類別, 是否販售
 │   ├─ MenuCategory.cs    enum：茶 / 奶茶 / 無咖啡因 / 加料 / 加味（對應資料表名）
 │   ├─ OrderLine.cs       取代 ArrayList：品名, 單價, 大杯, 環保杯, 杯數, 甜度, 冰塊, 加料, 加味, 小計
 │   └─ Order.cs           OrderId, 時間, 要袋子, Lines, 杯數統計, 總額
@@ -67,7 +67,7 @@ WindowsFormsApp1/
 - [x] `Dailysales` 修正欄位/區域變數同名
 
 ### 階段 1：建立模型與計價規則（1 天）
-- [x] 新增 `OrderLine`、`MenuItem`、`MenuCategory`
+- [x] 新增 `OrderLine`、`Product`、`MenuCategory`
 - [x] 新增 `PricingRules`，把折扣表、袋子 2 元、每頁 12 個按鈕改成具名常數
 - [x] `GlobalVar.計算單品總價` / `結帳金額` 先改為呼叫 `PricingRules`（保留舊 API，避免一次改太多）
 - [x] 測試：把現有計價測試移到 `PricingRules`，補上袋子、空訂單、邊界值
@@ -79,18 +79,18 @@ WindowsFormsApp1/
 - [x] 測試：`Tests.cs` 的 `訂單品項()` 輔助函式改用 `OrderLine`
 
 ### 階段 3：抽出資料存取層（2 天）
-- [ ] `Db`：集中連線字串（來源維持 `App.config`）
-- [ ] `MenuRepository`：以 `MenuCategory` → 資料表名稱的白名單對照，一組方法處理 5 張表；`insert` 一律寫出欄位名稱
-- [ ] `OrderRepository.Save(Order)`：沿用現有交易邏輯
-- [ ] `OrderRepository.RemoveLine / Delete`：**刪除明細 + 更新 Orders 總額放在同一個交易**（修正現有不一致風險），重算總額改用 `PricingRules`（含袋子費用）
-- [ ] `OrderRepository.DailySummary(date)`：改用 SQL `SUM/GROUP BY`，不在 C# 逐筆加總
-- [ ] 統一使用 ADO.NET，逐步移除 LINQ to SQL（`myteashop.dbml`）；或反過來統一用 LINQ to SQL —— 二擇一，建議 ADO.NET（Mono 支援較好、CI 已在用）
-- [ ] 測試：對 Docker DB 測試儲存→查詢→刪品項→總額正確→刪整筆
+- [x] `Db`：集中連線字串（來源維持 `App.config`）
+- [x] `MenuRepository`：以 `MenuCategory` → 資料表名稱的白名單對照，一組方法處理 5 張表；`insert` 一律寫出欄位名稱
+- [x] `OrderRepository.Save(Order)`：沿用現有交易邏輯
+- [x] `OrderRepository.RemoveLine / Delete`：**刪除明細 + 更新 Orders 總額放在同一個交易**（修正現有不一致風險），重算總額改用 `PricingRules`（含袋子費用）
+- [x] `OrderRepository.DailySummary(date)`：改用 SQL `SUM/GROUP BY`，不在 C# 逐筆加總
+- [x] 統一使用 ADO.NET，逐步移除 LINQ to SQL（`myteashop.dbml`）；或反過來統一用 LINQ to SQL —— 二擇一，建議 ADO.NET（Mono 支援較好、CI 已在用）
+- [x] 測試：對 Docker DB 測試儲存→查詢→刪品項→總額正確→刪整筆
 
 ### 階段 4：去除全域狀態（1.5 天）
 - [ ] 新增 `OrderCart`（目前購物車 + 要不要袋子），提供 `Changed` 事件
 - [ ] `pos` 建立 `OrderCart` 並傳給 `checkout` 建構子；兩個畫面訂閱 `Changed` 更新總額，取代 `pos_Activated` 同步
-- [ ] 品項清單由 `MenuRepository` 讀出後以 `List<MenuItem>` 傳入，取代 7 個平行 List
+- [ ] 品項清單由 `MenuRepository` 讀出後以 `List<Product>` 傳入，取代 7 個平行 List
 - [ ] 錯誤訊息改由表單顯示：Repository 拋例外、表單 `catch` 後 `MessageBox`（`GlobalVar` 不再呼叫 UI）
 - [ ] 完成後 `GlobalVar` 只剩相容層或直接刪除
 
@@ -105,7 +105,7 @@ WindowsFormsApp1/
 - 品項超過 12 個時自動分頁 / 捲動（`MenuPanel` 動態產生按鈕）
 - 日期區間營收、品項排行（`OrderRepository` 新增查詢即可）
 - 折扣規則調整（只改 `PricingRules`）
-- 資料庫正規化：將 5 張品項表合併為 `MenuItem(category, …)`，`OrderDetail` 改存品項 Id（需資料遷移腳本，另案評估）
+- 資料庫正規化：將 5 張品項表合併為 `Product(category, …)`，`OrderDetail` 改存品項 Id（需資料遷移腳本，另案評估）
 
 ---
 

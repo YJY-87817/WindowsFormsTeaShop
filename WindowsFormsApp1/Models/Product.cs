@@ -3,7 +3,7 @@
     /// <summary>
     /// 一個品項 (飲品或加料 / 加味)
     /// </summary>
-    public class MenuItem
+    public class Product
     {
         public int Id { get; set; }
         public string 名稱 { get; set; } = "";

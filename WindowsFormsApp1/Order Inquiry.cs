@@ -9,6 +9,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using WindowsFormsApp1.Data;
 using WindowsFormsApp1.Models;
 using WindowsFormsApp1.Services;
 using System.IO;
@@ -173,56 +174,41 @@ namespace WindowsFormsApp1
 
         void 查詢訂單()
         {
-            if (txt訂單編號.Text != "")
-            {
-                GlobalVar.list查詢訂單集合.Clear();
-                if (Int32.TryParse(txt訂單編號.Text, out 查詢id))
-                {
-                    myteashopDataContext myteashop = new myteashopDataContext(GlobalVar.strDBConnectionString);
-                    var result = myteashop.OrderDetail.Where(s => s.OrderID == 查詢id);
-                    if (result.Any())
-                    {
-                        foreach (var item in result)
-                        {
-                            GlobalVar.list查詢訂單集合.Add(new OrderLine
-                            {
-                                DetailId = item.id,
-                                品名 = item.teaname,
-                                is環保杯 = item.ecocup,
-                                is大杯 = item.cupsize,
-                                單價 = item.price,
-                                杯數 = item.cup,
-                                小計 = item.pricefull,
-                                甜度 = item.sugar,
-                                冰塊 = item.ice,
-                                加料 = item.add_1 ?? "",
-                                加味 = item.add_2 ?? "",
-                                OrderId = item.OrderID,
-                            });
-                        }
-
-                        var result2 = myteashop.Orders.Where(s => s.OrderID == 查詢id);
-                        foreach (var item in result2)
-                        {
-                            GlobalVar.is查詢袋子 = item.Pbag;
-                            GlobalVar.查詢訂單日期 = item.DayTime;
-                            dtp日期.Value = GlobalVar.查詢訂單日期;
-                        }
-                    }
-                    else
-                    {
-                        MessageBox.Show("查無訂單");
-                    }
-                }
-                else
-                {
-                    MessageBox.Show("訂單編號為數字");
-                }
-            }
-            else
+            if (txt訂單編號.Text == "")
             {
                 MessageBox.Show("請輸入訂單編號");
+                return;
             }
+            GlobalVar.list查詢訂單集合.Clear();
+            int 訂單編號;
+            if (Int32.TryParse(txt訂單編號.Text, out 訂單編號) == false)
+            {
+                查詢id = 0;
+                MessageBox.Show("訂單編號為數字");
+                return;
+            }
+            Order order;
+            try
+            {
+                order = OrderRepository.Find(訂單編號);
+            }
+            catch (Exception ex)
+            {
+                查詢id = 0;
+                MessageBox.Show($"查詢失敗, 原因:{ex.Message}");
+                return;
+            }
+            if (order == null)
+            {
+                查詢id = 0;
+                MessageBox.Show("查無訂單");
+                return;
+            }
+            查詢id = order.OrderId;
+            GlobalVar.list查詢訂單集合.AddRange(order.品項);
+            GlobalVar.is查詢袋子 = order.is袋子;
+            GlobalVar.查詢訂單日期 = order.時間;
+            dtp日期.Value = GlobalVar.查詢訂單日期;
         }
 
         int 計算總額()
@@ -254,49 +240,43 @@ namespace WindowsFormsApp1
                 MessageBox.Show("請先查詢訂單");
                 return;
             }
-            if (listBox訂單.SelectedIndex >= 0)
-            {
-                DialogResult result = MessageBox.Show("確定要刪除這筆嗎？", "刪除確認",MessageBoxButtons.YesNo,MessageBoxIcon.Question);
-                if (result == DialogResult.Yes)
-                {
-                    try
-                    { 
-                        int idx = listBox訂單.SelectedIndex;
-                        int id = GlobalVar.list查詢訂單集合[idx].DetailId;
-                        int OrsderID = 查詢id;
-
-                        myteashopDataContext myteashop = new myteashopDataContext(GlobalVar.strDBConnectionString);
-                        var deleteItem = myteashop.OrderDetail.Where(s => s.id == id).FirstOrDefault();
-                        var updateOrder = myteashop.Orders.Where(s => s.OrderID == OrsderID).FirstOrDefault();
-
-                        if (deleteItem != null)
-                        {
-                            myteashop.OrderDetail.DeleteOnSubmit(deleteItem);
-                            myteashop.SubmitChanges();
-                            查詢訂單();
-                            listbox重整();
-                            計算杯數();
-                            updateOrder.NumCup = Cup;
-                            updateOrder.LargeC = LC;
-                            updateOrder.SmallC = SC;
-                            updateOrder.Price = 計算總額();
-                            myteashop.SubmitChanges();
-                            MessageBox.Show("項目刪除成功");
-                        }
-                        else
-                        {
-                            MessageBox.Show("無要刪除的訂單");
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show($"刪除失敗,原因:{ex.Message}");
-                    }
-                }
-            }
-            else
+            if (listBox訂單.SelectedIndex < 0)
             {
                 MessageBox.Show("請選擇要刪除的品項");
+                return;
+            }
+            DialogResult result = MessageBox.Show("確定要刪除這筆嗎？", "刪除確認", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (result != DialogResult.Yes)
+            {
+                return;
+            }
+            try
+            {
+                int detailId = GlobalVar.list查詢訂單集合[listBox訂單.SelectedIndex].DetailId;
+                //刪除明細與重算訂單總額在同一個交易中
+                bool 訂單已刪除;
+                if (OrderRepository.RemoveLine(查詢id, detailId, out 訂單已刪除) == false)
+                {
+                    MessageBox.Show("無要刪除的訂單");
+                    return;
+                }
+                if (訂單已刪除 == true)
+                {
+                    GlobalVar.list查詢訂單集合.Clear();
+                    查詢id = 0;
+                    listbox重整();
+                    計算杯數();
+                    MessageBox.Show("項目刪除成功, 訂單已無品項, 整筆訂單已刪除");
+                    return;
+                }
+                查詢訂單();
+                listbox重整();
+                計算杯數();
+                MessageBox.Show("項目刪除成功");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"刪除失敗,原因:{ex.Message}");
             }
         }
 
@@ -310,34 +290,26 @@ namespace WindowsFormsApp1
             DialogResult result = MessageBox.Show("確定要刪除這筆訂單嗎？", "刪除確認",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question);
-            if (result == DialogResult.Yes)
+            if (result != DialogResult.Yes)
             {
-                try
+                return;
+            }
+            try
+            {
+                if (OrderRepository.Delete(查詢id) == false)
                 {
-                    int OrsderID = 查詢id;
-                    myteashopDataContext myteashop = new myteashopDataContext(GlobalVar.strDBConnectionString);
-                    var deleteOrders = myteashop.Orders.Where(s => s.OrderID == OrsderID).FirstOrDefault();
-                    var deleteOD = myteashop.OrderDetail.Where(s => s.OrderID == OrsderID);
-
-                    if (deleteOrders != null && deleteOD != null)
-                    {
-                        myteashop.Orders.DeleteOnSubmit(deleteOrders);
-                        myteashop.OrderDetail.DeleteAllOnSubmit(deleteOD);
-                        myteashop.SubmitChanges();
-                        MessageBox.Show("訂單刪除成功");
-                        GlobalVar.list查詢訂單集合.Clear();
-                        listbox重整();
-                        計算杯數();
-                    }
-                    else
-                    {
-                        MessageBox.Show("查無刪除的訂單");
-                    }
+                    MessageBox.Show("查無刪除的訂單");
+                    return;
                 }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("刪除失敗" + ex.Message);
-                }
+                MessageBox.Show("訂單刪除成功");
+                GlobalVar.list查詢訂單集合.Clear();
+                查詢id = 0;
+                listbox重整();
+                計算杯數();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("刪除失敗" + ex.Message);
             }
         }
 
@@ -589,37 +561,23 @@ namespace WindowsFormsApp1
                 }
                 try
                 {
-                    SqlConnection con = new SqlConnection(GlobalVar.strDBConnectionString);
-                    con.Open();
-                    string strSQLInsert = "insert into OrderDetail values(@Newteaname, @IsEcocup, @Iscupsize, @NewPrice , @NewCup, @NewPricefull, @NewSuger , @NewIce, @NewAdd_1, @NewAdd_2, @NewOrderId) ;";
-                    SqlCommand cmd = new SqlCommand(strSQLInsert, con);
-
-                    cmd.Parameters.AddWithValue("@Newteaname", (string)單品品項);
-                    cmd.Parameters.AddWithValue("@IsEcocup", (bool)is環保杯);
-                    cmd.Parameters.AddWithValue("@Iscupsize", (bool)is大小杯);
-                    cmd.Parameters.AddWithValue("@NewPrice", (int)單價);
-                    cmd.Parameters.AddWithValue("@NewCup", (int)杯數);
-                    cmd.Parameters.AddWithValue("@NewPricefull", (int)單品總價);
-                    cmd.Parameters.AddWithValue("@NewSuger", (string)甜度);
-                    cmd.Parameters.AddWithValue("@NewIce", (string)冰塊);
-                    cmd.Parameters.AddWithValue("@NewAdd_1", (string)加料);
-                    cmd.Parameters.AddWithValue("@NewAdd_2", (string)加味);
-                    cmd.Parameters.AddWithValue("@NewOrderId", (int)查詢id);
-                    int rows = cmd.ExecuteNonQuery();
-                    Console.WriteLine($"新增了{rows}筆資料");
-                    con.Close();
-
-                    myteashopDataContext myteashop = new myteashopDataContext(GlobalVar.strDBConnectionString);
+                    //新增明細與重算訂單總額在同一個交易中
+                    OrderRepository.AddLine(查詢id, new OrderLine
+                    {
+                        品名 = 單品品項,
+                        is環保杯 = is環保杯,
+                        is大杯 = is大小杯,
+                        單價 = 單價,
+                        杯數 = 杯數,
+                        小計 = 單品總價,
+                        甜度 = 甜度,
+                        冰塊 = 冰塊,
+                        加料 = 加料,
+                        加味 = 加味,
+                    });
                     查詢訂單();
                     listbox重整();
                     計算杯數();
-                    var updateOrder = myteashop.Orders.Where(s => s.OrderID == 查詢id).FirstOrDefault();
-                    updateOrder.NumCup = Cup;
-                    updateOrder.LargeC = LC;
-                    updateOrder.SmallC = SC;
-                    updateOrder.Price = 計算總額();
-                    updateOrder.Pbag = GlobalVar.is查詢袋子;
-                    myteashop.SubmitChanges();
                     MessageBox.Show("新增成功");
 
                 }
