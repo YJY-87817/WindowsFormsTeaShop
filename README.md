@@ -70,7 +70,11 @@ docker compose up -d
 在 Linux 或 WSL 上也可以自己執行 (需要 Mono 和 Docker)：
 
 ```bash
-docker compose up -d --wait
+docker compose up -d --wait db
+```
+
+```bash
+docker compose run --rm db-init
 ```
 
 ```bash
