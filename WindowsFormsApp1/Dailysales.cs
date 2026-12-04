@@ -14,18 +14,10 @@ namespace WindowsFormsApp1
 {
     public partial class Dailysales : Form
     {
-        int EcoCup = 0;
-        DateTime startdate = DateTime.Now;
-        DateTime enddate = DateTime.Now;
         public Dailysales()
         {
             InitializeComponent();
             UITheme.Apply(this);
-        }
-
-        private void Dailysales_Load(object sender, EventArgs e)
-        {
-
         }
 
         private void btnSelect_Click(object sender, EventArgs e)
@@ -36,8 +28,8 @@ namespace WindowsFormsApp1
             int SalesTotal = 0;
             int EcoCup = 0;
 
-            startdate = dtpSelect.Value.Date;
-            enddate = startdate.AddDays(1);
+            DateTime startdate = dtpSelect.Value.Date;
+            DateTime enddate = startdate.AddDays(1);
             try
             {
                 using (SqlConnection con = new SqlConnection(GlobalVar.strDBConnectionString))

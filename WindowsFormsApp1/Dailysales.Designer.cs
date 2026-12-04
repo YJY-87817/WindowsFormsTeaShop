@@ -33,8 +33,6 @@
             this.btnSelect = new System.Windows.Forms.Button();
             this.textBox1 = new System.Windows.Forms.TextBox();
             this.btn輸出 = new System.Windows.Forms.Button();
-            this.myteashopDataSet = new WindowsFormsApp1.myteashopDataSet();
-            ((System.ComponentModel.ISupportInitialize)(this.myteashopDataSet)).BeginInit();
             this.SuspendLayout();
             // 
             // dtpSelect
@@ -83,11 +81,6 @@
             this.btn輸出.Visible = false;
             this.btn輸出.Click += new System.EventHandler(this.btn輸出_Click);
             // 
-            // myteashopDataSet
-            // 
-            this.myteashopDataSet.DataSetName = "myteashopDataSet";
-            this.myteashopDataSet.SchemaSerializationMode = System.Data.SchemaSerializationMode.IncludeSchema;
-            // 
             // Dailysales
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(13F, 26F);
@@ -103,8 +96,6 @@
             this.Margin = new System.Windows.Forms.Padding(6);
             this.Name = "Dailysales";
             this.Text = "當日販售查詢";
-            this.Load += new System.EventHandler(this.Dailysales_Load);
-            ((System.ComponentModel.ISupportInitialize)(this.myteashopDataSet)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -117,6 +108,5 @@
         private System.Windows.Forms.Button btnSelect;
         private System.Windows.Forms.TextBox textBox1;
         private System.Windows.Forms.Button btn輸出;
-        private myteashopDataSet myteashopDataSet;
     }
 }

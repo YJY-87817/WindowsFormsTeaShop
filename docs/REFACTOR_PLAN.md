@@ -61,10 +61,10 @@ WindowsFormsApp1/
 每個階段都是一個獨立 PR，完成後執行 `tests/run-tests.sh` 並人工點過主要流程。
 
 ### 階段 0：清理（風險低，0.5 天）
-- [ ] 刪除未編譯的 `Form1.cs` / `Form1.Designer.cs` / `Form1.resx`
-- [ ] 確認後移除未使用的 `myteashopDataSet.*`（含 csproj 項目）
-- [ ] 移除空的 `*_Load` 事件、註解掉的 `Console.WriteLine`、未使用的 `scsb` 欄位
-- [ ] `Dailysales` 修正欄位/區域變數同名
+- [x] 刪除未編譯的 `Form1.cs` / `Form1.Designer.cs` / `Form1.resx`
+- [x] 確認後移除未使用的 `myteashopDataSet.*`（含 csproj 項目）
+- [x] 移除空的 `*_Load` 事件、註解掉的 `Console.WriteLine`、未使用的 `scsb` 欄位
+- [x] `Dailysales` 修正欄位/區域變數同名
 
 ### 階段 1：建立模型與計價規則（1 天）
 - [ ] 新增 `OrderLine`、`MenuItem`、`MenuCategory`

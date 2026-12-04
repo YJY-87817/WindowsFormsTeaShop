@@ -116,7 +116,6 @@
             this.Margin = new System.Windows.Forms.Padding(5);
             this.Name = "set";
             this.Text = "其他功能";
-            this.Load += new System.EventHandler(this.set_Load);
             this.ResumeLayout(false);
             this.PerformLayout();
 

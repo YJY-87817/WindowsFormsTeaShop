@@ -18,11 +18,6 @@ namespace WindowsFormsApp1
             UITheme.Apply(this);
         }
 
-        private void set_Load(object sender, EventArgs e)
-        {
-
-        }
-
         private void btn訂單查詢_Click(object sender, EventArgs e)
         {
             Order_Inquiry myOrder_Inquiry = new Order_Inquiry();

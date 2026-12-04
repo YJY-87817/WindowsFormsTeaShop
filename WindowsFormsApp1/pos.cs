@@ -116,7 +116,6 @@ namespace WindowsFormsApp1
                 {
                     list品項按鈕集合1[f].Text = $"{GlobalVar.list商品名稱[i]}\n{GlobalVar.list商品價格[i]}元";
                     list品項按鈕集合1[f].Tag = i;
-                    //Console.WriteLine($"第1頁:{GlobalVar.btnlistId[i]} {GlobalVar.list商品名稱[i]} {GlobalVar.list商品價格[i]}");
                     list品項按鈕集合1[f].Click += dButton_Click;
                     f += 1;
                 }
@@ -124,7 +123,6 @@ namespace WindowsFormsApp1
                 {
                     list品項按鈕集合2[s].Text = $"{GlobalVar.list商品名稱[i]}\n{GlobalVar.list商品價格[i]}元";
                     list品項按鈕集合2[s].Tag = i;
-                    //Console.WriteLine($"第2頁:{GlobalVar.btnlistId[i]} {GlobalVar.list商品名稱[i]} {GlobalVar.list商品價格[i]}");
                     list品項按鈕集合2[s].Click += dButton_Click;
                     s += 1;
                 }
@@ -132,7 +130,6 @@ namespace WindowsFormsApp1
                 {
                     list品項按鈕集合3[t].Text = $"{GlobalVar.list商品名稱[i]}\n{GlobalVar.list商品價格[i]}元";
                     list品項按鈕集合3[t].Tag = i;
-                    //Console.WriteLine($"第3頁:{GlobalVar.btnlistId[i]} {GlobalVar.list商品名稱[i]} {GlobalVar.list商品價格[i]}");
                     list品項按鈕集合3[t].Click += dButton_Click;
                     t += 1;
                 }
