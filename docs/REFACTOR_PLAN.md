@@ -103,12 +103,11 @@ WindowsFormsApp1/
 - [x] `itemset`：已於階段 3 改為以 `MenuCategory` 參數化的共用方法（1017 → 約 270 行）；未另做 `ItemEditor` UserControl，理由同上
 - [x] 檔名 `Order Inquiry.cs`（含空白）改為 `OrderInquiry.cs`
 
-### 階段 6（選做）：功能擴充鋪路
-重構完成後，以下需求會變得容易：
-- 品項超過 12 個時自動分頁 / 捲動（`MenuPanel` 動態產生按鈕）
-- 日期區間營收、品項排行（`OrderRepository` 新增查詢即可）
-- 折扣規則調整（只改 `PricingRules`）
-- 資料庫正規化：將 5 張品項表合併為 `Product(category, …)`，`OrderDetail` 改存品項 Id（需資料遷移腳本，另案評估）
+### 階段 6（選做）：功能擴充
+- [x] 品項超過 12 個時自動增加按鈕並可捲動（`ProductPicker` 依 Designer 按鈕的排列動態產生；同時移除頁籤內 40 個看不到的舊控制項）
+- [x] 日期區間營收、品項排行（`OrderRepository.GetSalesSummary`；營收畫面可選起訖日期，顯示訂單數、塑膠袋、合計及依杯數排行，可輸出）
+- [ ] 折扣規則調整：計價已集中於 `PricingRules`，調整只需改此檔；若要讓店家不改程式就能調整，可再改為讀取設定檔
+- [ ] 資料庫正規化：將 5 張品項表合併為 `Product(category, …)`，`OrderDetail` 改存品項 Id（需資料遷移腳本，另案評估）
 
 ---
 

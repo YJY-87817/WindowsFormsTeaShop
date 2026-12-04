@@ -128,10 +128,25 @@ static class Smoke
         Check("itemset add-on combo skips 不加", menu.加料.Count - 1, F<ComboBox>(it, "comboAdd_1").Items.Count);
         it.Close();
 
-        Dailysales d = new Dailysales();
-        d.Show(); Pump();
-        Call(d, "btnSelect_Click");
-        d.Close();
+        //營收查詢: 先建立一筆今天的訂單
+        int 營收訂單 = OrderRepository.Save(new List<WindowsFormsApp1.Models.OrderLine> {
+            WindowsFormsApp1.Models.OrderLine.Create("營收測試茶", 30, true, false, 4, "無糖", "少冰", "", 0, "", 0) }, false, DateTime.Now);
+        try
+        {
+            Dailysales d = new Dailysales();
+            d.Show(); Pump();
+            Call(d, "btnSelect_Click");
+            string 報表 = F<TextBox>(d, "textBox1").Text;
+            Check("sales report shows ranking", true, 報表.Contains("營收測試茶 4 杯 120 元"));
+            F<DateTimePicker>(d, "dtpSelect").Value = DateTime.Today.AddDays(1); Pump();
+            Call(d, "btnSelect_Click");
+            Check("end before start rejected", "", F<TextBox>(d, "textBox1").Text);
+            d.Close();
+        }
+        finally
+        {
+            OrderRepository.Delete(營收訂單);
+        }
         p.Close();
         Console.WriteLine(fails == 0 ? "SMOKE OK" : $"SMOKE FAILED ({fails})");
         return fails == 0 ? 0 : 1;
