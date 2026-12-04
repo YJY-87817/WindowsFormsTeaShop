@@ -15,7 +15,6 @@ namespace WindowsFormsApp1
 {
     public partial class pos : Form
     {
-        SqlConnectionStringBuilder scsb = new SqlConnectionStringBuilder();
         List<Button> list品項按鈕集合1 = new List<Button>();
         List<Button> list品項按鈕集合2 = new List<Button>();
         List<Button> list品項按鈕集合3 = new List<Button>();
@@ -50,11 +49,8 @@ namespace WindowsFormsApp1
             list品項按鈕集合3.Add(btn305); list品項按鈕集合3.Add(btn306); list品項按鈕集合3.Add(btn307); list品項按鈕集合3.Add(btn308);
             list品項按鈕集合3.Add(btn309); list品項按鈕集合3.Add(btn310); list品項按鈕集合3.Add(btn311); list品項按鈕集合3.Add(btn312);
 
-            scsb.DataSource = @".";
-            scsb.InitialCatalog = "myteashop";
-            scsb.IntegratedSecurity = true;
-            
-            GlobalVar.strDBConnectionString = scsb.ConnectionString.ToString();
+            //連線字串設定在 App.config (預設為 Docker 測試資料庫)
+            GlobalVar.strDBConnectionString = Properties.Settings.Default.myteashopConnectionString;
             bool is讀取成功 = GlobalVar.連線更新資料();
 
             品項更新();
