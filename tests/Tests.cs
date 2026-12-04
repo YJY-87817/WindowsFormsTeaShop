@@ -133,10 +133,6 @@ static class Tests
         檢查("加料第一筆 0 元", 0, 菜單.加料[0].價格);
         檢查("加味第一筆為「不加」", "", 菜單.加味[0].名稱);
         檢查("加味第一筆 0 元", 0, 菜單.加味[0].價格);
-        foreach (MenuCategory 類別 in new[] { MenuCategory.茶, MenuCategory.奶茶, MenuCategory.無咖啡因 })
-        {
-            檢查($"{類別} 不超過 {PricingRules.每頁品項數} 個按鈕", true, 菜單.飲品Of(類別).Count <= PricingRules.每頁品項數);
-        }
         int 第一次數量 = 菜單.飲品.Count;
         菜單.Reload();
         檢查("重複更新不會重複加入", 第一次數量, 菜單.飲品.Count);

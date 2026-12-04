@@ -98,6 +98,30 @@ static class Smoke
         Check("order deleted", true, WindowsFormsApp1.Data.OrderRepository.Find(newId) == null);
         q.Close();
 
+        //品項超過 Designer 上的 12 個按鈕時, 自動增加按鈕並可捲動
+        List<int> 新增id = new List<int>();
+        try
+        {
+            int 原本 = menu.飲品Of(WindowsFormsApp1.Models.MenuCategory.茶).Count;
+            for (int i = 0; i < 15 - 原本; i++) 新增id.Add(MenuRepository.Add(WindowsFormsApp1.Models.MenuCategory.茶, $"測試多品項{i}", 20 + i));
+            menu.Reload(); Pump();
+            TabPage 茶頁 = F<TabPage>(p, "tabPage茶");
+            List<Button> 茶按鈕 = 茶頁.Controls.OfType<Button>().Where(b => b.Tag != null).ToList();
+            Check("tea page shows all 15 items", 15, 茶按鈕.Count);
+            Check("tea page scrolls", true, 茶頁.AutoScroll);
+            Button 最後 = 茶按鈕.OrderBy(b => b.Top).ThenBy(b => b.Left).Last();
+            Check("extra button continues grid", true, 最後.Top > F<Button>(p, "btn112").Top);
+            最後.PerformClick(); Pump();
+            Check("extra button selectable", true, F<TextBox>(p, "txt單品總價").Text != "0");
+        }
+        finally
+        {
+            新增id.ForEach(id => MenuRepository.Delete(WindowsFormsApp1.Models.MenuCategory.茶, id));
+            menu.Reload(); Pump();
+        }
+        Check("extra buttons removed after items deleted", 12, F<TabPage>(p, "tabPage茶").Controls.OfType<Button>().Count());
+        Check("tea page has only product buttons", 12, F<TabPage>(p, "tabPage茶").Controls.Count);
+
         itemset it = new itemset(menu);
         it.Show(); Pump();
         Check("itemset tea combo filled", true, F<ComboBox>(it, "comboTea").Items.Count > 0);
