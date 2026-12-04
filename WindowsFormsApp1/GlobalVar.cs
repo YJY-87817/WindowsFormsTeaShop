@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using WindowsFormsApp1.Services;
 
 namespace WindowsFormsApp1
 {
@@ -26,14 +27,7 @@ namespace WindowsFormsApp1
         public static List<int> list加味價格 = new List<int>();
         public static int 結帳金額()
         {
-            int 結帳金額 = 0;
-            foreach (ArrayList item in GlobalVar.list訂單集合)
-            {
-                int 單品總價 = (int)item[5];
-                結帳金額 += 單品總價;
-            }
-            if (is袋子 == true && 結帳金額 > 0) { 結帳金額 += 2; }
-            return 結帳金額;
+            return PricingRules.訂單總額(list訂單集合.Select(item => (int)item[5]), is袋子);
         }
 
         /// <summary>
@@ -41,17 +35,7 @@ namespace WindowsFormsApp1
         /// </summary>
         public static int 計算單品總價(int 單價, int 加料價格, int 加味價格, bool is大杯, bool is環保杯, int 杯數)
         {
-            int 折扣 = 0;
-            if (is大杯 == true)
-            {
-                if (is環保杯 == true) { 折扣 = 10; }
-            }
-            else
-            {
-                折扣 = (is環保杯 == true) ? 15 : 5;
-            }
-            int 單杯價格 = Math.Max(單價 + 加料價格 + 加味價格 - 折扣, 0);
-            return 單杯價格 * 杯數;
+            return PricingRules.單品總價(單價, 加料價格, 加味價格, is大杯, is環保杯, 杯數);
         }
 
         /// <summary>

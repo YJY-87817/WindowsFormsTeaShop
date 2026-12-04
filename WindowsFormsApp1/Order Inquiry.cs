@@ -9,6 +9,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using WindowsFormsApp1.Services;
 using System.IO;
 using static System.Net.Mime.MediaTypeNames;
 
@@ -238,19 +239,7 @@ namespace WindowsFormsApp1
 
         int 計算總額()
         {
-            int p = 0;
-            if (GlobalVar.list查詢訂單集合.Count > 0)
-            {
-                foreach (ArrayList item in GlobalVar.list查詢訂單集合)
-                {
-                    p += (int)item[6];
-                }
-            }
-            if (GlobalVar.is查詢袋子 == true)
-            { 
-                p += 2; 
-            }
-            return p;
+            return PricingRules.訂單總額(GlobalVar.list查詢訂單集合.Select(item => (int)item[6]), GlobalVar.is查詢袋子);
         }
 
         void listbox重整()

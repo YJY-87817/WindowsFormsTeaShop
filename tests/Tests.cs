@@ -5,6 +5,8 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Data.SqlClient;
 using WindowsFormsApp1;
+using WindowsFormsApp1.Models;
+using WindowsFormsApp1.Services;
 
 static class Tests
 {
@@ -38,6 +40,33 @@ static class Tests
         檢查("加料加味都計入", 3 * (45 + 10 + 20 - 5), GlobalVar.計算單品總價(45, 10, 20, false, false, 3));
         檢查("單杯價格最低 0 元", 0, GlobalVar.計算單品總價(10, 0, 0, false, true, 2));
 
+        Console.WriteLine("PricingRules");
+        檢查("大杯一般杯不折扣", 0, PricingRules.單杯折扣(true, false));
+        檢查("大杯環保杯折扣", 10, PricingRules.單杯折扣(true, true));
+        檢查("小杯一般杯折扣", 5, PricingRules.單杯折扣(false, false));
+        檢查("小杯環保杯折扣", 15, PricingRules.單杯折扣(false, true));
+        檢查("單品總價與舊 API 相同", GlobalVar.計算單品總價(45, 10, 20, true, true, 2), PricingRules.單品總價(45, 10, 20, true, true, 2));
+        檢查("訂單總額 不要袋子", 105, PricingRules.訂單總額(new[] { 60, 45 }, false));
+        檢查("訂單總額 要袋子", 105 + PricingRules.袋子費用, PricingRules.訂單總額(new[] { 60, 45 }, true));
+        檢查("訂單總額 空訂單不收袋子錢", 0, PricingRules.訂單總額(new int[0], true));
+        檢查("訂單總額 品項全為 0 元不收袋子錢", 0, PricingRules.訂單總額(new[] { 0, 0 }, true));
+        檢查("袋子費用 2 元", 2, PricingRules.袋子費用);
+
+        Console.WriteLine("OrderLine");
+        OrderLine 品項 = OrderLine.Create("奶茶", 45, false, true, 2, "半糖", "少冰", "珍珠", 10, "", 0);
+        檢查("OrderLine.Create 自動計算小計", 2 * (45 + 10 - 15), 品項.小計);
+        檢查("OrderLine 尚未存檔 DetailId 為 0", 0, 品項.DetailId);
+        檢查("OrderLine 訂單總額", 品項.小計 + 2, PricingRules.訂單總額(new List<OrderLine> { 品項 }, true));
+
+        Console.WriteLine("MenuCategory");
+        檢查("茶 對應資料表", "teaitem", MenuCategory.茶.TableName());
+        檢查("奶茶 對應資料表", "milkteaitem", MenuCategory.奶茶.TableName());
+        檢查("無咖啡因 對應資料表", "otherteaitem", MenuCategory.無咖啡因.TableName());
+        檢查("加料 對應資料表", "Add_item1", MenuCategory.加料.TableName());
+        檢查("加味 對應資料表", "Add_item2", MenuCategory.加味.TableName());
+        檢查("加料不是飲品", false, MenuCategory.加料.IsDrink());
+        檢查("奶茶是飲品", true, MenuCategory.奶茶.IsDrink());
+
         Console.WriteLine("結帳金額");
         GlobalVar.list訂單集合.Clear();
         GlobalVar.is袋子 = true;
@@ -66,7 +95,7 @@ static class Tests
         檢查("加味第一筆 0 元", 0, GlobalVar.list加味價格[0]);
         for (int 類別 = 0; 類別 <= 2; 類別 += 1)
         {
-            檢查($"類別 {類別} 不超過 12 個按鈕", true, 類別數(類別) <= 12);
+            檢查($"類別 {類別} 不超過 {PricingRules.每頁品項數} 個按鈕", true, 類別數(類別) <= PricingRules.每頁品項數);
         }
         int 第一次數量 = GlobalVar.list商品名稱.Count;
         GlobalVar.連線更新資料();

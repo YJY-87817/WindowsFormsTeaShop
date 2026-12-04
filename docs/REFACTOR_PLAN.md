@@ -67,10 +67,10 @@ WindowsFormsApp1/
 - [x] `Dailysales` 修正欄位/區域變數同名
 
 ### 階段 1：建立模型與計價規則（1 天）
-- [ ] 新增 `OrderLine`、`MenuItem`、`MenuCategory`
-- [ ] 新增 `PricingRules`，把折扣表、袋子 2 元、每頁 12 個按鈕改成具名常數
-- [ ] `GlobalVar.計算單品總價` / `結帳金額` 先改為呼叫 `PricingRules`（保留舊 API，避免一次改太多）
-- [ ] 測試：把現有計價測試移到 `PricingRules`，補上袋子、空訂單、邊界值
+- [x] 新增 `OrderLine`、`MenuItem`、`MenuCategory`
+- [x] 新增 `PricingRules`，把折扣表、袋子 2 元、每頁 12 個按鈕改成具名常數
+- [x] `GlobalVar.計算單品總價` / `結帳金額` 先改為呼叫 `PricingRules`（保留舊 API，避免一次改太多）
+- [x] 測試：把現有計價測試移到 `PricingRules`，補上袋子、空訂單、邊界值
 
 ### 階段 2：以 `OrderLine` 取代 `ArrayList`（1～1.5 天）
 - [ ] `GlobalVar.list訂單集合` → `List<OrderLine>`；`pos`、`checkout` 改用屬性存取
